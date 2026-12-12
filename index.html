@@ -1,386 +1,628 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Meta Prep">
-<title>Meta PM Learning Hub</title>
+<meta name="apple-mobile-web-app-title" content="PM Prep">
+<meta name="theme-color" content="#ffffff">
+<title>Meta PM prep</title>
+<meta name="claude:search" content="A mobile study app for product manager interview practice in Product Sense and Analytical Thinking. It has a daily plan, spaced-repetition flashcards, timed skill drills, worked examples, full case practice with a phase timer, visual framework maps and a progress tracker. Bold condensed headings in black and vermilion on white, with a bottom tab bar like a phone app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light;--ink:#182c25;--muted:#506059;--paper:#f5f4ee;--line:#d7ddd5;--accent:#175b45}
-*{box-sizing:border-box} [hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
-main{max-width:920px;margin:auto;padding:24px 16px 56px;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(56px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{background:#193b30;color:#fff;border-radius:24px;padding:clamp(22px,5vw,46px)}
-h1,h2,h3,p{margin:0 0 .65em}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.35rem,7vw,4.4rem);margin-bottom:.25em}h2{font-size:clamp(1.8rem,5vw,2.35rem)}h3{line-height:1.3}
-header p{color:#e3f3e9}header p:last-child{margin:0}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}.muted{color:var(--muted)}
-nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,input,select,textarea{font:inherit;min-height:44px;max-width:100%}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:650}button:disabled{opacity:.55;cursor:default}button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}a{color:var(--accent)}:focus-visible{outline:3px solid #aa5900;outline-offset:3px}
-section,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,28px);margin:14px 0;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid .panel{margin:0;background:#f8faf6}.durations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.card{background:#e9f4ed;border:0;border-left:5px solid var(--accent);min-height:175px}.card.analytical{background:#eef1fc;border-color:#485d9e}details{padding:10px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:8px 0;font-weight:700}details p{margin-top:.55em}label{display:block;margin:12px 0}select,input[type=date]{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}textarea{display:block;width:100%;resize:vertical;padding:8px;border:1px solid var(--line);border-radius:8px}progress{width:100%;accent-color:var(--accent)}#clock{font-variant-numeric:tabular-nums;font-weight:750}#status{min-height:1.55em}
-@media(max-width:520px){.durations,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.library-grid{grid-template-columns:1fr}}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeea);--mute:light-dark(#5d5a57,#b3aaa4);--line:light-dark(#e4e1dd,#2f2724);--soft:light-dark(#f5f3f1,#1d1714);--acc:#ff4a1c;--acc2:light-dark(#c8300c,#ff7a55);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,9vw,52px)}h2{font-size:clamp(26px,6vw,34px)}h3{font-size:22px}
+p{margin:0 0 .8em}a{color:var(--acc2)}
+main{max-width:860px;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg);padding:8px 16px;font-weight:700;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.q{border-color:var(--line)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45}
+textarea,input,select{font-size:16px;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.mute{color:var(--mute)}.small{font-size:14px}
+.box{border:1.5px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.soft{background:var(--soft);border-color:transparent}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--soft)}
+.tag.PS{background:var(--acc);color:#fff}.tag.AT{background:var(--ink);color:var(--bg)}
+.hero{background:var(--acc);color:#fff;margin:-16px -16px 0;padding:22px 18px 20px;padding-top:max(22px,env(safe-area-inset-top))}
+.hero .big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(84px,26vw,150px);line-height:.85;letter-spacing:-2px}
+.hero p{margin:0}.hero button{border-color:#fff;color:#fff;background:transparent}
+.chain{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chain span{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:20px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.18)}
+.chain i{font-style:normal;opacity:.7;align-self:center}
+.next{display:block;width:100%;text-align:left;padding:18px;margin:16px 0;border-radius:18px;background:var(--ink);color:var(--bg);border:0}
+.next b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:28px;line-height:1.1}
+.slot{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.slot .t{font-weight:700}.slot .d{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800}
+.slot .d.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:var(--soft);border-radius:14px;padding:12px}
+.stats b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:34px;line-height:1}
+.phases{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:8px 0}
+.phases div{height:10px;border-radius:3px;background:var(--line)}.phases .done{background:var(--ink)}.phases .now{background:var(--acc)}
+.card{min-height:230px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--ink);border-radius:20px;padding:20px;margin:14px 0}
+.card .q{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(26px,6.5vw,34px);line-height:1.1}
+.ans{background:var(--soft);border-radius:14px;padding:14px;margin:12px 0;border-left:5px solid var(--acc)}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rate button{padding:8px 4px;font-size:15px}.rate small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.timer{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.timer.over{color:var(--acc2)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+.tabs a{text-decoration:none;color:var(--mute);text-align:center;padding:10px 2px 8px;font-size:12px;font-weight:700}
+.tabs a svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+.tabs a.on{color:var(--acc2)}
+.map{display:grid;gap:8px;margin:12px 0}
+.step{display:grid;grid-template-columns:minmax(0,1fr);border-radius:14px;overflow:hidden;border:1.5px solid var(--line)}
+.step summary{list-style:none;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;cursor:pointer}
+.step summary::-webkit-details-marker{display:none}
+.step .n{width:44px;height:44px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px}
+.AT .step .n{background:var(--ink);color:var(--bg)}
+.step .body{padding:0 14px 14px}
+.step h3{margin:0;font-size:22px}
+.tl{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:10px 0;font-size:12px;font-weight:700}
+.tl div{display:grid;place-items:center;color:#fff;background:var(--acc);border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
+.AT .tl div{background:var(--ink);color:var(--bg)}
+.tree{font-size:15px;border-left:3px solid var(--acc);padding-left:12px;margin:8px 0}
+.tree div{margin:6px 0}.tree .tree{border-color:var(--line)}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:4px}.dots i{width:16px;height:16px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--acc)}.dots i.r{background:var(--ok)}
+.act{display:flex;align-items:flex-end;gap:3px;height:70px;margin:10px 0}
+.act div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+.chk label{display:flex;gap:10px;align-items:center;padding:6px 0}.chk input{width:22px;height:22px;flex:none}
+.score{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.score button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles button{text-align:left;padding:14px;min-height:96px;border-color:var(--line)}
+.tiles b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:30px;line-height:1}
+.fb{white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:10}
+details.more summary{cursor:pointer;font-weight:700;padding:8px 0}
+@media(prefers-reduced-motion:no-preference){.card,.ans{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
-<main>
-<header><p class="eyebrow">Interview practice</p><h1>Meta PM Learning Hub</h1><p>Product Sense and Analytical Thinking, in equal measure.</p><p id="countdown"></p></header>
-<nav aria-label="Study views">
-<button data-view="study" aria-pressed="true">Study</button><button data-view="library" aria-pressed="false">Library</button><button data-view="progress" aria-pressed="false">Progress</button>
-</nav>
-<section id="study">
-<h2>Choose a session</h2>
-<p class="muted">Start with a recall session. Move to a focused drill when a concept feels shaky, then practice connecting the decisions in a case.</p>
-<div class="grid">
-<div class="panel"><strong>5 min · Recall</strong><br>Recall one concept from each track before revealing the answers.</div>
-<div class="panel"><strong>15 min · Skill drill</strong><br>Choose one track. Practice segmentation or choosing a success metric.</div>
-<div class="panel"><strong>30 min · Guided case</strong><br>Work through a case step by step, then compare your reasoning.</div>
-<div class="panel"><strong>60 min · Deep practice</strong><br>Run a guided case or simulate an interview, then debrief.</div>
-</div>
-<div class="durations" aria-label="Session length">
-<button data-minutes="5">5 min</button><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button><button data-minutes="60">60 min</button>
-</div>
-<label>Practice track <select id="practice-track"><option>Product Sense</option><option>Analytical Thinking</option></select></label>
-<label>60-minute format <select id="practice-mode"><option>Guided case</option><option>Independent mock</option></select></label>
-<label>Flashcard level <select id="level"><option value="all">All levels</option><option>Foundation</option><option>Applied</option><option>Advanced</option></select></label>
-<p id="due"></p>
-<div id="session" hidden>
-<div class="actions"><span id="clock" role="timer"></span><button id="stop">End session</button></div>
-<p id="step"></p>
-<div id="practice" hidden>
-<div class="panel card"><p class="eyebrow" id="practice-label"></p><h3 id="practice-title" tabindex="-1"></h3><p id="practice-prompt"></p>
-<label for="practice-notes">Your notes for this step</label><textarea id="practice-notes" rows="4"></textarea>
-<details id="practice-feedback"><summary>Compare your reasoning</summary><p id="practice-example"></p></details></div>
-<div class="actions"><button id="practice-back">Previous step</button><button id="practice-next" class="primary">Next step</button></div>
-</div>
-<div class="panel card" id="card"><p class="eyebrow" id="track"></p><h3 id="prompt" tabindex="-1"></h3><div id="answer" hidden><p id="explanation"></p><p id="example"></p></div></div>
-<button id="reveal" class="primary">Reveal answer</button>
-<div id="ratings" class="actions" hidden><button data-rating="again">Again</button><button data-rating="hard">Hard</button><button data-rating="good" class="primary">Got it</button></div>
-</div>
-<div id="completion" hidden><h3>Session complete</h3><p id="recap"></p></div>
-</section>
-<section id="library" hidden>
-<h2>Concept library</h2>
-<div class="grid library-grid">
-<div class="panel"><h3>Product Sense</h3><p><strong>Why → Who → What → How</strong></p><p>Explain why the opportunity matters, choose a user segment, identify a consequential problem in their journey, then compare solutions and commit to one.</p><p><strong>Segmentation lenses</strong> Motivation, behavior, experience, lifecycle, use case, and constraints. Pick the lens that changes the product decision.</p><p><strong>Self-check</strong> Product landscape and motivation, target audience, problem prioritization, and creative solutions.</p></div>
-<div class="panel"><h3>Analytical Thinking</h3><p><strong>Rationale → Goal → Metrics → Trade-offs</strong></p><p>Explain the user value, decide what outcome to prioritize, define how to measure it, then use incoming evidence to make a decision.</p><p><strong>Metric definition</strong> Name the event, population, time window, numerator and denominator when applicable, and the decision it informs.</p><p><strong>Self-check</strong> Product rationale, prioritized measurable goals, impact measurement, and trade-offs.</p></div>
-</div>
-<p style="margin-top:1em">Lead the conversation. Ask clarifying questions, state your assumptions, and talk through why you picked one option. Sketch a journey or metric tree when it helps make the decision visible.</p><p class="muted">Each concept has a recall question and a worked example.</p><div id="concepts" class="grid library-grid"></div>
-<h3 style="margin-top:1.2em">Public prep resources</h3>
-<ul>
-<li><a href="https://d3no4ktch0fdq4.cloudfront.net/public/course/files/Meta_PM_interview_guide.pdf">Meta PM interview prep guide</a></li>
-<li><a href="https://www.insiderloops.com/">Insider Loops interview guides</a></li>
-<li><a href="https://www.benerez.com/projects">Ben Erez frameworks and AI Practice Copilot</a></li>
-<li><a href="https://www.productalliance.com/">Product Alliance</a></li>
-</ul>
-</section>
-<section id="progress" hidden>
-<h2>Progress and schedule</h2>
-<div id="stats" class="grid"></div>
-<p id="revision" style="margin-top:1em"></p>
-<h3>Daily study schedule · Pacific Time</h3>
-<ul><li>9 AM, 1 PM, and 5 PM · 5-minute recall.</li><li>11 AM and 3 PM · 15-minute skill drills. Do one track at each time.</li><li>7 PM · 30-minute guided case. Alternate tracks.</li><li>8 PM on alternate days · 60-minute deep practice.</li></ul>
-<h3>Roadmap to January 6</h3>
-<ul><li>Dec 12–16 · Build framework recall and practice prompting yourself aloud.</li><li>Dec 17–21 · Strengthen metrics, ecosystem health, and trade-offs while continuing Product Sense recall.</li><li>Dec 22–26 · Connect the steps in guided cases on both tracks.</li><li>Dec 27–Jan 2 · Work independently and use timed mocks to find weak areas.</li><li>Jan 3–5 · Revisit weak spots and rehearse a concise opening and closing for both tracks.</li></ul>
-<label>Interview date <input id="date" type="date"></label>
-<h3>Backup</h3><p class="muted">Progress stays in this browser or Home Screen app. Export a backup to move it between devices.</p>
-<div class="actions"><button id="export">Export backup</button><button id="import">Import backup</button></div>
-<input id="backup" type="file" accept=".json,application/json" hidden>
-</section>
-<p id="status" role="status"></p>
-<noscript>Enable JavaScript to use sessions and save progress.</noscript>
-</main>
+<main id="view"><p>Loading…</p></main>
+<nav class="tabs" id="tabs"></nav>
 <script>
-'use strict';
-const tracks = ['Product Sense', 'Analytical Thinking'];
-// Each entry contains a concept, recall prompt, method, and original example.
-const lessons = [
- [
- ['Frame the problem','How do you open an ambiguous design prompt?','Clarify who the product is for, its context, and the outcome you want. State the assumptions you will use to move forward.','For a community tool library, scope the first release to occasional borrowers in one neighborhood. Aim for reliable pickup.'],
- ['Segment users','How do you create segments that lead to different decisions?','Segment by goals, circumstances, and behavior. Compare candidates on unmet need, frequency, and ability to reach them.','Separate first-time borrowers who need guidance from repeat borrowers who need fast rebooking.'],
- ['Choose a problem','How do you prioritize user pain points?','Map the journey, then compare pain points on severity, frequency, and fit with the goal. Say what you would learn to check your choice.','Pickup failures block the whole journey. Check missed handoffs per confirmed booking before optimizing discovery.'],
- ['Imagine alternatives','How can you generate meaningfully different solutions?','Propose options that change different parts of the system. Compare required behavior changes, operational cost, and likely impact.','Compare staffed pickup windows, reservation deposits, and smart lockers for missed equipment handoffs.'],
- ['Scope an MVP','What is the smallest useful release that tests the riskiest assumption?','Pick one segment and one workflow. State what you can do manually, the signal you need, and what you can defer.','Pilot a staffed Saturday pickup with reminders. Measure completed pickups before building locker integrations.'],
- ['Define success','How do you connect a design to an outcome and a guardrail?','Name the behavior that indicates delivered value, a leading signal, and a countermetric for a plausible harm.','Track completed borrows per active member, reserved items picked up, and late-return complaints.'],
- ['Design for adoption','How do you handle a solution that needs two sides to show up?','Identify the side that limits value, concentrate supply and demand, and make the first useful interaction easy.','Recruit five reliable lenders in one neighborhood before opening discovery across the city.'],
- ['Address trade-offs','How do you decide when trust requirements add friction?','Name the harm, identify the riskiest actions, and apply stronger checks there. Measure abandonment and harm by cohort.','Use identity verification for high-value tools and a basic account for low-risk items.'],
- ['Adapt your recommendation','What do you do when new evidence undermines your original choice?','Restate which assumption changed, reconsider the target problem, and explain the next bet and what would make you reverse it.','If most misses come from volunteer cancellations, test volunteer coverage before sending borrowers more reminders.']
- ],
- [
- ['Frame the decision','What comes before choosing a metric?','Clarify the product goal, the decision the metric will inform, and the unit of analysis. Define the time window.','For a neighborhood repair marketplace, decide whether to invest in matching by measuring weekly successful repairs per active requester.'],
- ['Build a metric tree','How can you express an outcome as interpretable driver metrics?','Use compatible numerators, denominators, and time windows. Separate volume and conversion and check the identity with sample values.','1,000 requests × 60% matching × 50% completion after matching = 300 completed repairs.'],
- ['Choose guardrails','How do you decide which metrics guard against harm?','List likely ways an intervention could raise the primary metric at a cost. Define a measurable threshold for each material risk.','When auto-matching repairs, monitor cancellations and complaint rate even if completed jobs rise.'],
- ['Diagnose a drop','What are your first steps when a key metric falls unexpectedly?','Validate instrumentation, timing, and definitions. Localize the decline by funnel step and cohort, then test competing causes.','If Android matches fell after a release, compare event logging with backend bookings before blaming the new flow.'],
- ['Reason with cohorts','How can an aggregate trend hide stable behavior?','Check cohort sizes and within-cohort rates. Reweight to a common mix to distinguish composition from changes in behavior.','A rise in lower-converting new requesters can lower overall completion even when each cohort holds steady.'],
- ['Estimate impact','How do you build a transparent forecast with limited data?','Use a driver equation. State baselines, plausible ranges, and which input matters most. Distinguish relative lift from percentage points.','Increasing matching from 60% to 66% is 6 points. With 1,000 requests and 50% completion after matching, expect 30 extra repairs.'],
- ['Design an experiment','When is a user-level A/B test a poor fit?','Check whether treatment changes outcomes for users in control. Randomize by independent cluster when spillovers are substantial and account for clustering.','Randomize repair markets when treated buyers compete for the same technicians as control buyers.'],
- ['Interpret an experiment','What if lift is positive overall and a guardrail worsens?','Check data quality, uncertainty, and whether the guardrail crosses its agreed threshold. Decide whether to stop, adjust, or run a targeted follow-up.','If jobs rise 4% but cancellations exceed the rollout limit, pause and test confirmation timing.'],
- ['Make a decision under uncertainty','How do you recommend a rollout when long-term effects are unknown?','Separate what the experiment estimates from unanswered questions. Use a reversible rollout, monitoring window, and stop criteria.','Ramp auto-matching to 25% of markets, monitor repeat use for four weeks, and reverse if complaints exceed the preset limit.']
- ]
+// Content data for the Meta PM learning hub (inlined into index.html at build)
+const EXAM = new Date('2027-01-06T11:00:00-08:00');
+const PHASES = [
+ {start:'2026-12-12',end:'2026-12-15',name:'Foundations',ps:'Clarify, motivation, ecosystem',at:'Clarify, rationale, ecosystem value'},
+ {start:'2026-12-16',end:'2026-12-19',name:'Who and what',ps:'Segmentation, journey, problem priority',at:'North Star, precise definitions'},
+ {start:'2026-12-20',end:'2026-12-23',name:'Build the answer',ps:'Solutions, choosing one, MVP',at:'Metric trees, goals, leading vs lagging'},
+ {start:'2026-12-24',end:'2026-12-27',name:'Guided cases',ps:'Full cases with hints, senior signals',at:'Guardrails and trade-offs'},
+ {start:'2026-12-28',end:'2026-12-31',name:'Independent cases',ps:'Full cases without hints',at:'Diagnosis and experiments'},
+ {start:'2027-01-01',end:'2027-01-04',name:'Timed mocks',ps:'Strict 45-minute mocks',at:'Strict 45-minute mocks'},
+ {start:'2027-01-05',end:'2027-01-05',name:'Light review',ps:'Recall only, one warm-up',at:'Recall only, one warm-up'},
+ {start:'2027-01-06',end:'2027-01-06',name:'Interview day',ps:'Warm-up recall, then rest',at:'Warm-up recall, then rest'}
 ];
-const cards = lessons.flatMap((group, track) => group.map(([name, question, method, example], i) => ({
- id: track + '-' + i, track, name, question, method, example, level: ['Foundation','Applied','Advanced'][Math.floor(i/3)]
-})));
-const plans = {
- 5: [[1,'Recall the core idea for each track.'],[4,'Answer both prompts aloud and rate each card.']],
- 15: [[3,'Warm up on due concepts.'],[8,'Work a short prompt for each track.'],[4,'Compare your reasoning with the examples.']],
- 30: [[6,'Review the weakest due concepts.'],[18,'Work two cases aloud, nine minutes per track.'],[6,'Debrief and rate your recall.']],
- 60: [[10,'Warm up and outline both approaches.'],[20,'Run a Product Sense mock.'],[20,'Run an Analytical Thinking mock.'],[10,'Debrief both cases and rate your recall.']]
-};
-const practiceCases = [
- {
-   title:'Help travelers discover trustworthy local experiences',
-   drill:['Choose a segmentation lens','Compare two ways to segment travelers. Choose a segment and explain which needs make it a better starting point.','Motivation surfaces work, leisure, and visiting family. Constraints such as time or accessibility could matter more if they predict who struggles to find suitable activities. Explain what you would check before committing.'],
-   steps:[
-     ['Why · Frame the opportunity','Ask two clarifying questions. Set the scope and explain what value the product would deliver.','Consider travelers, local hosts, and activity providers. Aim to help leisure travelers confidently choose a local activity during a trip.'],
-     ['Who · Choose an audience','Name at least three segments. Choose one based on need, frequency, and fit with the mission.','Business travelers, leisure travelers, and visitors staying with family have different planning needs. Start with leisure travelers if finding trustworthy activities is central to their trip.'],
-     ['What · Prioritize a problem','Sketch the experience before, during, and after a trip. Choose one pain point and explain why it wins.','During-trip discovery is time-sensitive. Check whether distrust keeps travelers from making a choice even when plenty of options exist.'],
-     ['How · Compare and commit','Offer three distinct solutions. Choose an MVP, success measure, and guardrail.','Compare recommendations from friends, dependable local guides, and a trip assistant. Pilot curated guides and measure completed bookings and complaints.']
-   ],
-   challenge:['Interviewer follow-up','The pilot works in one city, but most travelers elsewhere see few recommendations. What would you do?','Focus on where supply is reliable first. Set a minimum coverage threshold and track which searches fail to produce a useful result before expanding.']
- },
- {
-   title:'Improve a marketplace for local experiences',
-   drill:['Define a success metric','Pick one measure of value. Specify the event, eligible users, time window, and a guardrail.','One option is the share of weekly active travelers who complete a booking for an experience in their destination. Track cancellations and confirm completion using booking records.'],
-   steps:[
-     ['Rationale · Establish value','Identify both sides of the marketplace and state which decision the analysis will inform.','Travelers want reliable options and hosts want qualified demand. Decide whether to prioritize discovery, inventory, or booking reliability.'],
-     ['Goal · Pick a measurable outcome','Set a primary goal. Explain why you prioritize it and how the other side benefits.','Increase completed experiences per weekly active traveler while keeping host cancellations stable. This favors real participation over browse activity.'],
-     ['Metrics · Define and diagnose','Sketch a metric tree. Completed bookings fell 10%. Check instrumentation and localize the change before naming a cause.','Reconcile app events with booking records. Break completion into eligible users, booking conversion, and fulfillment. Segment by city, channel, and device to find where the change starts.'],
-     ['Trade-offs · Make a decision','A ranking change raises bookings but worsens cancellations. Decide how to respond and name the evidence that would change your mind.','Check uncertainty and the agreed guardrail. If cancellations cross that limit, pause rollout and test ranking options that account for provider reliability.']
-   ],
-   challenge:['Interviewer follow-up','Overall conversion improved, but conversion fell in every mature city. How could that happen?','Check whether newer or higher-converting cities received more traffic. Compare rates within city and reweight to a fixed traffic mix before recommending a rollout.']
- }
-];
-const $ = id => document.getElementById(id);
-const key = 'meta-prep-v1';
-const day = 86400000;
-const defaultDate = '2027-01-06';
-const fresh = () => ({version:1, date:defaultDate, reviews:{}, sessions:0});
-const integer = value => Number.isSafeInteger(value) && value >= 0;
-function validate(data) {
- if (!data || data.version !== 1 || !integer(data.sessions) ||
-     typeof data.date !== 'string' || (data.date && !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) ||
-     !data.reviews || typeof data.reviews !== 'object' || Array.isArray(data.reviews)) throw Error('Invalid backup');
- const result = {...fresh(), date:data.date, sessions:data.sessions};
- for (const card of cards) {
-   const entry = data.reviews[card.id];
-   if (entry === undefined) continue;
-   if (!entry || ![entry.due,entry.interval,entry.count,entry.misses].every(integer) ||
-       entry.interval > 60 || entry.misses > entry.count) throw Error('Invalid review');
-   result.reviews[card.id] = {due:entry.due,interval:entry.interval,count:entry.count,misses:entry.misses};
- }
- return result;
-}
-let data = fresh();
-try {
- const stored = localStorage.getItem(key);
- if (stored) data = validate(JSON.parse(stored));
-} catch {
- $('status').textContent = 'Saved progress could not be loaded. You can restore a backup from Progress.';
-}
-function save() {
- try {localStorage.setItem(key,JSON.stringify(data)); return true;}
- catch {$('status').textContent = 'This browser could not save progress. Export a backup before leaving.'; return false;}
-}
-const isDue = card => (data.reviews[card.id]?.due || 0) <= Date.now();
-const lapses = card => data.reviews[card.id]?.misses || 0;
-const dateNumber = value => Date.parse(value + 'T00:00:00Z');
-function refresh() {
- const due = cards.filter(isDue);
- $('due').textContent = tracks.map((name,i) => name + ' · ' + due.filter(card => card.track === i).length + ' due').join('  |  ');
- $('date').value = data.date;
- const now = new Date();
- const elapsed = Math.round((dateNumber(data.date) - Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/day);
- $('countdown').textContent = !data.date ? '' : elapsed > 0 ? elapsed + ' days until interview day' : elapsed === 0 ? 'Interview day' : 'Interview date has passed';
- $('stats').replaceChildren(...tracks.map((name,i) => {
-   const seen = cards.filter(card => card.track === i && data.reviews[card.id]).length;
-   const panel = document.createElement('div');
-   panel.className = 'panel';
-   const title = document.createElement('h3');
-   title.textContent = name;
-   const bar = document.createElement('progress');
-   bar.max = lessons[i].length;
-   bar.value = seen;
-   bar.setAttribute('aria-label',name + ' concepts reviewed');
-   const count = document.createElement('p');
-   count.textContent = seen + ' of ' + bar.max + ' concepts reviewed';
-   panel.append(title,bar,count);
-   return panel;
- }));
- const weak = tracks.map((_,i) => cards.filter(card => card.track === i && lapses(card)).sort((a,b) => lapses(b)-lapses(a))[0]).filter(Boolean);
- $('revision').textContent = data.sessions + ' sessions completed.' + (weak.length ? ' Revisit ' + weak.map(card => card.name).join(' and ') + '.' : '');
-}
-function buildLibrary() {
- for (const [i,name] of tracks.entries()) {
-   const panel = document.createElement('div');
-   panel.className = 'panel';
-   const title = document.createElement('h3');
-   title.textContent = name;
-   panel.append(title);
-   for (const card of cards.filter(item => item.track === i)) {
-     const details = document.createElement('details');
-     const summary = document.createElement('summary');
-     summary.textContent = card.name + ' · ' + card.level;
-     details.append(summary);
-     for (const line of [card.question,card.method,card.example]) {
-       const p = document.createElement('p');
-       p.textContent = line;
-       details.append(p);
-     }
-     panel.append(details);
-   }
-   $('concepts').append(panel);
- }
-}
-let session;
-let interval;
-function showExercise() {
- const [title,prompt,example] = session.exercise[session.index];
- $('practice-title').textContent = title;
- $('practice-prompt').textContent = prompt;
- $('practice-example').textContent = example;
- $('practice-label').textContent = tracks[session.track] + ' · ' + (session.index+1) + '/' + session.exercise.length;
- $('practice-notes').value = session.notes[session.index] || '';
- $('practice-back').disabled = session.index === 0;
- $('practice-next').textContent = session.index === session.exercise.length-1 ? 'Finish practice' : 'Next step';
- $('practice-feedback').hidden = session.mock && session.index < session.exercise.length-1;
- $('practice-feedback').open = false;
- $('practice-title').focus();
-}
-$('practice-notes').oninput = () => {session.notes[session.index] = $('practice-notes').value;};
-$('practice-back').onclick = () => {session.index--; showExercise();};
-$('practice-next').onclick = () => {
- session.index++;
- if (session.index === session.exercise.length) finish();
- else showExercise();
+const SKILLS = [
+ ['ps-clarify','PS','Clarify and frame',0],
+ ['ps-mission','PS','Motivation and mission',0],
+ ['ps-ecosystem','PS','Ecosystem and players',0],
+ ['ps-segment','PS','Segmentation',1],
+ ['ps-segprio','PS','Choosing a segment',1],
+ ['ps-journey','PS','Journey and pain points',1],
+ ['ps-probprio','PS','Prioritizing the problem',1],
+ ['ps-solutions','PS','Generating solutions',2],
+ ['ps-solprio','PS','Choosing a solution',2],
+ ['ps-mvp','PS','MVP, risks and summary',2],
+ ['ps-senior','PS','Senior signals and pushback',3],
+ ['at-clarify','AT','Clarify and scope',0],
+ ['at-rationale','AT','Product rationale',0],
+ ['at-ecosystem','AT','Ecosystem value',0],
+ ['at-nsm','AT','North Star Metric',1],
+ ['at-define','AT','Precise metric definitions',1],
+ ['at-decomp','AT','Metric decomposition',2],
+ ['at-goals','AT','Goal setting',2],
+ ['at-leadlag','AT','Leading vs lagging',2],
+ ['at-guardrails','AT','Guardrails',3],
+ ['at-tradeoffs','AT','Trade-offs',3],
+ ['at-diagnosis','AT','Metric diagnosis',4],
+ ['at-experiment','AT','Experiment design',4]
+].map(([id,t,n,p])=>({id,t,n,p}));
+
+// Flashcards: [skill, question, answer]
+const CARDS = [
+['ps-clarify','What is the memory cue for the Product Sense flow?','WHY → WHO → WHAT → HOW. Why build it (motivation, mission), who for (ecosystem, segments, pick one), what hurts (journey, problems, pick one), how to solve it (options, pick one, MVP).'],
+['ps-clarify','How many clarifying questions should you ask in Product Sense, and which ones?','One or two, only those that would change the answer: platform, market, product maturity or a hard constraint. Then state assumptions and announce the plan out loud.'],
+['ps-clarify','What is the Product Sense time budget in a 45-minute screen?','About 35 working minutes: motivation ~5, audience ~10, problems ~10, solutions ~10. The rest is intro, check-ins and follow-up questions.'],
+['ps-clarify','What should you NOT add at the end of a classic Meta Product Sense answer?','A North Star or KPI section. The guide says Product Sense is not a metrics exercise; finish all four phases instead. Add metrics only if asked.'],
+['ps-mission','What five things establish why a product should exist?','The deeper human need, what people use today, the unmet gap, why this company is well placed, and why now.'],
+['ps-mission','What makes a good mission statement?','A short outcome for people, aligned to the company purpose, that does not name a feature. Example: "Help newcomers feel at home in a new city within their first month."'],
+['ps-mission','Why is "build a social app for X" a weak motivation?','It describes a solution, not a need. Restate it as the human outcome (connection, confidence, time saved) and why that matters to people and to the company.'],
+['ps-ecosystem','What comes before segmenting users?','Map the ecosystem: list the players (consumers, providers, partners, advertisers, operators), what each gives and gets, then pick the side you will design for.'],
+['ps-ecosystem','At senior level, why mention the other sides after picking one?','Because value for one side depends on the others (a buyer feature fails without supply). Naming the dependency shows second-order thinking without losing focus.'],
+['ps-segment','What lenses make good segments?','Motivation, behavior, lifecycle stage or unmet need. Avoid pure demographics unless they change the need.'],
+['ps-segment','How do you know your segments are good?','Each group has a clearly different need or behavior, the groups do not overlap much, and you could design something different for each.'],
+['ps-segment','How many segments should you list?','Three or four. Enough to show range, few enough to compare quickly out loud.'],
+['ps-segprio','What three criteria choose a segment?','Reach (how many people), underserved need (how painful and unsolved), and strategic fit (company advantage and mission). State the criteria before comparing.'],
+['ps-segprio','What is the most common mistake when choosing a segment?','Picking without saying why, or comparing on gut feel. Name the criteria first, rate each segment quickly, commit, and say what you defer.'],
+['ps-journey','What are the six steps of a user journey?','Trigger → discovery → consideration → action → fulfillment → follow-up. Walk it for the chosen segment to find concrete friction.'],
+['ps-journey','How many pain points should you list?','At least three distinct ones, each tied to a journey step and described from the user\'s point of view.'],
+['ps-probprio','How do you rank problems?','Frequency × severity, then unmet need and mission fit. Pick one and say why the others wait.'],
+['ps-probprio','What is a well-formed problem statement?','User + context + obstacle + consequence. "New residents can\'t tell which local groups fit them, so they give up after one awkward event." No feature in it.'],
+['ps-probprio','Is "users need AI recommendations" a problem?','No, it is a solution. The problem underneath might be "users waste time scanning options they can\'t judge."'],
+['ps-solutions','How do you make three solutions truly different?','Vary the mechanism: an incremental fix, a workflow or platform change, and a bold differentiated bet. Tie each to the chosen pain.'],
+['ps-solutions','What should each solution option include when you say it?','One sentence on how it works and one on why it addresses the chosen pain.'],
+['ps-solprio','What criteria choose a solution?','Impact on the chosen pain, effort, feasibility and dependencies, and risk or downside. Commit to one and name the trade-off you accept.'],
+['ps-solprio','How do you sound decisive without being rigid?','"I\'d recommend B because it fixes the biggest pain with moderate effort. I\'m trading off A\'s speed; if early tests show low adoption I\'d revisit."'],
+['ps-mvp','What goes in the MVP walkthrough?','Entry point → key screens or touchpoints → the moment value is delivered. Then MVP scope, non-goals, top risk and mitigation.'],
+['ps-mvp','How do you close a Product Sense answer?','A two-sentence summary: who it helps, what problem it solves, how it works, and why it is the right bet now.'],
+['ps-senior','What does L6/L7 add on top of a solid Product Sense answer?','Challenge the premise, spot structural advantages and second-order effects, raise privacy, safety and economics unprompted, and adapt quickly when challenged.'],
+['ps-senior','The interviewer says your segment is too small. What do you do?','Acknowledge, say what changes, re-run the selection with the new fact, and update the solution. Do not defend an old hypothesis for consistency.'],
+['at-clarify','What is the memory cue for Analytical Thinking?','WHY → VALUE → GOAL → BALANCE. Why the product exists, what value each side gets and how to measure it, which goals to set, and how to balance trade-offs.'],
+['at-clarify','What is the Analytical Thinking time budget?','About 35 working minutes: rationale ~5, measurement ~15, goals ~5, trade-offs ~10.'],
+['at-clarify','What should you clarify in a metrics case?','Product surface, maturity stage, the objective, the population and the time horizon. Then state assumptions and outline the approach.'],
+['at-rationale','What does product rationale cover?','Purpose, business model, who benefits, how it supports the company strategy, and what winning looks like.'],
+['at-rationale','Why does product maturity matter for metrics?','A new product is measured on adoption and activation; a mature one on retention, efficiency and quality. The stage changes the North Star.'],
+['at-ecosystem','How do you show ecosystem health?','List each participant, the value they realize, and one health metric per side, including fulfillment and economics for marketplaces.'],
+['at-nsm','What makes a strong North Star Metric?','One measurable, interpretable and team-influenceable indicator of realized user value that leads to business value.'],
+['at-nsm','How should you present a North Star?','Name it, define it precisely, compare it to a tempting alternative, explain why yours is better, and critique how it could be gamed.'],
+['at-nsm','Count or rate for a North Star?','A count when total value delivered matters (successful transactions); a rate when efficiency or quality matters (success rate). Often pair them.'],
+['at-define','What parts make a metric unambiguous?','Event, unit, numerator, denominator if a rate, cohort or population, and time window.'],
+['at-define','What does "active" need in a definition?','Whether it means a login or a meaningful action. Prefer a value action (sent a message, completed a purchase) over an app open.'],
+['at-decomp','How do you decompose a metric?','A multiplication tree of drivers that is dimensionally consistent, for example orders = active buyers × orders per buyer × completion rate. No double counting.'],
+['at-decomp','Why decompose at all?','To find which driver a team can move, to localize problems, and to set goals on inputs rather than only on the lagging total.'],
+['at-goals','What makes a good team goal?','Two or three influenceable drivers, each with a baseline, a target, a time frame and a reason. Label any made-up numbers as assumptions.'],
+['at-goals','What if you do not know the baseline?','Use a conditional goal: "If completion is around 70%, I\'d target 75% in a quarter because the drop-off at step two is fixable." Never fabricate data as fact.'],
+['at-leadlag','Leading vs lagging metric?','Leading moves early and predicts the outcome (first-week activation). Lagging is the realized result (90-day retention). Validate the link instead of assuming it.'],
+['at-guardrails','What is a guardrail metric?','A counter-metric that catches harm from pushing the main goal: quality, safety, satisfaction, supply health, cost or long-term value.'],
+['at-guardrails','Give guardrails for maximizing watch time.','Creator retention, content quality reports, regretted time or wellbeing signals, ad load tolerance, and long-term user retention.'],
+['at-tradeoffs','How do you evaluate a trade-off?','Size both effects, see which segments are affected, compare short- and long-term impact, check guardrails, recommend, and say what would make you revisit.'],
+['at-tradeoffs','What is the classic trade-off answer shape?','"Metric A rose, B fell. It depends on size, who is affected and the long-term link. I\'d ship if B\'s drop is small and not in a core segment, with a revisit trigger at X."'],
+['at-diagnosis','First step when a metric drops 10%?','Clarify and verify: definition, absolute vs relative, timing, and whether tracking or data changed. Rule out instrumentation before chasing causes.'],
+['at-diagnosis','How do you localize a metric drop?','Slice by time, platform, version, geography, segment, channel and funnel step. Separate mix shift from within-segment decline.'],
+['at-diagnosis','Internal vs external causes?','Internal: releases, pricing, eligibility, latency, outages. External: seasonality, competitors, regulation, news. Rank by evidence, likelihood and harm.'],
+['at-experiment','What goes into an experiment design?','Hypothesis, unit of randomization, primary metric, guardrails, minimum detectable effect, sample and duration, and the decision rule.'],
+['at-experiment','When is a simple A/B test invalid?','When users affect each other (marketplaces, social networks), volume is low, or rules forbid it. Use cluster, switchback, holdout or difference-in-differences instead.'],
+['at-experiment','Statistically significant but tiny lift. Ship?','Check practical significance, cost, guardrails and novelty effect. A real but tiny effect may not justify complexity or risk.']
+].map(([s,q,a],i)=>({id:'c'+i,s,q,a}));
+
+// 15-minute drills: per skill, prompts with worked answers and checks
+const DRILLS = {
+'ps-clarify':{how:'Restate, ask at most two questions that change the answer, state assumptions, announce the plan.',items:[
+ ['Design a product for commuters.','"Just to confirm, are we focused on daily urban commuters, and is this a standalone product or part of an existing Meta app? I\'ll assume urban commuters in the US using public transit, as a new product. My plan: why this matters, who the commuters are and which group to focus on, their biggest problems, then solutions and an MVP."'],
+ ['Build a product for pet owners.','"Is this for a specific platform or region? I\'ll assume a mobile product in the US, open to any Meta surface. I\'ll start with motivation, map the pet-care ecosystem, pick a segment, find their biggest pain, then propose and choose a solution."']],
+ check:['Restated the prompt','At most two questions','Stated assumptions','Announced the plan']},
+'ps-mission':{how:'Need → alternatives → gap → company fit → why now → one-line mission.',items:[
+ ['Why should Meta build a product for local volunteering?','People want meaningful local connection, and volunteering is one of the strongest ways to get it. Today they rely on scattered sites, word of mouth and church or school lists, so discovery is hard and trust is low. Meta already knows local groups, friends and events, which lowers discovery cost. Why now: loneliness is rising and local community is a stated Meta priority. Mission: "Make it easy to find and show up for causes near you, with people you know."'],
+ ['Why build a product for new parents?','New parents face constant, urgent decisions with little sleep and fragmented advice. Today they use search, forums, family and pediatricians, which are slow or inconsistent. The gap is trusted, timely answers and support from people in the same stage. Meta has strong parent groups and friend graphs. Mission: "Help new parents feel confident and supported through the first year."']],
+ check:['Named the human need','Named current alternatives','Explained company fit','Mission without a feature']},
+'ps-ecosystem':{how:'List players → what each gives and gets → choose a side and say why.',items:[
+ ['List the players in a local events marketplace and pick one to serve.','Attendees (want fun, safe, relevant events), organizers (want turnout and revenue), venues (want utilization), sponsors and advertisers (want reach), and the platform (wants engagement and trust). I\'d focus on attendees because demand drives organizer adoption, and attendee pain in discovery is the bottleneck today. I\'ll keep organizer supply in mind as a dependency.'],
+ ['Players in a home-repair services app?','Homeowners, tradespeople, suppliers, insurers, and the platform. I\'d pick homeowners because trust in hiring is the biggest friction and drives everything else, while noting that pros\' availability limits what we can promise.']],
+ check:['Listed 4+ players','Stated value exchange','Picked one side with a reason','Noted a dependency']},
+'ps-segment':{how:'Pick a lens (motivation, behavior, lifecycle, need) → 3-4 groups with distinct needs.',items:[
+ ['Segment people who want to learn a language, by motivation.','Career builders (need professional fluency fast, measured by work outcomes), relocators and immigrants (need daily survival language now), heritage learners (want to connect with family, emotional motivation), and hobbyists or travelers (want fun and light progress). Each needs a different pace, content and proof of progress.'],
+ ['Segment people moving to a new city.','By lifecycle and motivation: students (structured, social, low budget), early-career movers (want friends and career network), families (need schools, safety, routines), and retirees or downsizers (want community and services). Needs differ enough to design differently for each.']],
+ check:['Used one clear lens','3-4 groups','Each need is distinct','Avoided pure demographics']},
+'ps-segprio':{how:'State criteria → quick rating per segment → commit → say what you defer.',items:[
+ ['Choose among casual learners, immigrants and career learners.','My criteria are reach, underserved need and fit with Meta. Casual learners are large but well served by existing apps. Career learners are mid-size with strong willingness to pay but niche content. Immigrants are large, their need is urgent and poorly served, and Meta already connects them with family and community groups. I\'d pick immigrants, and revisit career learners later.'],
+ ['Pick a segment among students, early-career movers and families moving cities.','Criteria: reach, pain and fit. Students have built-in structure from schools. Families have high pain but needs are fragmented across schools and housing. Early-career movers are numerous, lonely and rely heavily on social products, a strong Meta fit. I\'d choose early-career movers.']],
+ check:['Criteria stated first','Compared every segment','Committed to one','Said what is deferred']},
+'ps-journey':{how:'Trigger → discovery → consideration → action → fulfillment → follow-up, with one pain per step.',items:[
+ ['Map the journey of a first-time concert attendee.','Trigger: a friend mentions a show. Discovery: hard to know what is on and if it suits them. Consideration: unsure about venue, safety, who else is going. Action: ticketing fees and fear of scams. Fulfillment: getting there, entry, not knowing etiquette. Follow-up: no easy way to find the next show or keep the group together. The biggest pains are uncertainty about fit and going alone.'],
+ ['Map the journey of a caregiver arranging home care for a parent.','Trigger: a fall or diagnosis. Discovery: confusing options and terms. Consideration: can\'t compare quality or cost. Action: paperwork and insurance. Fulfillment: unreliable scheduling, no visibility into visits. Follow-up: coordinating siblings and doctors. Pains cluster around trust and coordination.']],
+ check:['Walked every step','3+ concrete pains','Pains in user language','Linked to chosen segment']},
+'ps-probprio':{how:'Frequency × severity, then unmet need and mission fit → choose one → defer the rest.',items:[
+ ['Rank three pains for a first-time concert attendee: discovery, going alone, ticket scams.','Going alone is frequent for first-timers and severe because it stops them going at all, and nobody solves it well. Ticket scams are severe but less frequent and partly solved by official sellers. Discovery is frequent but lower severity. I\'d focus on going alone, and defer the others.'],
+ ['Rewrite "users need AI recommendations" as a user problem.','"Busy parents planning weekend activities spend too long scanning options they can\'t judge, so they default to the same few places and feel stuck." The AI idea becomes one possible solution later.']],
+ check:['Used explicit criteria','Chose one problem','Problem has no feature in it','Explained deferrals']},
+'ps-solutions':{how:'Incremental fix → workflow or platform change → bold bet. One line each on how and why.',items:[
+ ['Generate three ways to help people find trustworthy local events.','1) Incremental: friend signals on event pages, showing who you know that went before. 2) Workflow change: curated weekly local guides by trusted community hosts. 3) Bold bet: an AI concierge that learns your taste and books plans with a small group of compatible people. All three attack the trust gap in different ways.'],
+ ['Three ways to help first-timers who don\'t want to go alone.','1) Group tickets that match solo attendees into small pods. 2) A "go with a host" option run by local regulars. 3) Pre-event micro-communities that chat before the show. Each lowers the social risk differently.']],
+ check:['Three distinct mechanisms','Each tied to the pain','One bold option','Short and clear']},
+'ps-solprio':{how:'Compare impact, effort, feasibility, risk → recommend one → name the trade-off and revisit trigger.',items:[
+ ['Compare friend signals, curated guides and an AI concierge.','Friend signals are cheap and fast but have limited impact for people new to an area with few friends. Curated guides build trust but scale slowly. The AI concierge has the highest impact on fit and planning but more effort and safety risk. For new movers, I\'d pick curated guides with light personalization as v1, because they deliver trust quickly. If engagement stalls, I\'d invest in the concierge.'],
+ ['Choose between solo-attendee pods and pre-event chats.','Pods have higher impact since they solve going alone directly, with moderate effort and some safety risk. Chats are easy but don\'t ensure people show up together. I\'d choose pods with verified profiles and venue meeting points, accepting more ops effort.']],
+ check:['Criteria named','Committed to one','Stated trade-off','Revisit trigger']},
+'ps-mvp':{how:'Entry point → key steps → value moment; MVP scope, non-goals, top risk and mitigation; 2-line summary.',items:[
+ ['Sketch the MVP for solo-attendee pods.','Entry: a "Find a group" button on the event page. Flow: answer three vibe questions, get matched into a pod of 4-6, group chat opens 3 days before, meet at a marked venue spot. Value moment: arriving and recognizing your group. MVP: one city, one genre, verified profiles. Non-goals: payments, reviews. Top risk: safety, mitigated by verification and public meeting points. Summary: pods help first-timers go to shows without going alone.'],
+ ['Close a case about helping new movers find community.','"To sum up: for early-career movers who feel isolated, I\'d launch local interest guides hosted by trusted residents, starting in two cities. It works because it builds trust fast and uses Meta\'s groups. The main risk is host quality, which we manage with vetting and ratings."']],
+ check:['Clear entry to value flow','Small MVP scope','Risk + mitigation','Crisp summary']},
+'ps-senior':{how:'Acknowledge → state what changes → redo the decision → update the solution.',items:[
+ ['Interviewer: "Immigrants are already served by community groups. Why build anything?"','Fair point. Groups exist, but my assumption was that discovery and trust are the gap. If groups already work well, the incremental value is low, and I\'d shift to career learners, who show more unmet need for professional practice. That changes the solution from community matching to structured conversation practice with peers in the same field.'],
+ ['Challenge the premise: "Design a VR app for grocery shopping."','Before designing, I\'d question whether VR is the right medium. Grocery shopping is frequent and functional, and VR adds friction. I\'d reframe to the underlying need, saving time on repeat shopping, and consider VR only for a niche like planning big meals together. If the brief requires VR, I\'d choose that niche.']],
+ check:['Acknowledged the challenge','Changed the decision explicitly','Reasoned from need','Stayed calm and direct']},
+'at-clarify':{how:'Surface, maturity, objective, population, time horizon → assumptions → plan.',items:[
+ ['Define success for Instagram Reels.','"Are we looking at Reels as a whole, viewers and creators, over a quarterly horizon? I\'ll assume it is a mature, scaling product whose goal is engagement that sustains creators and ads. My plan: why Reels exists, the ecosystem and value for each side, a North Star with its drivers, goals, and then trade-offs."'],
+ ['Define success for a new virtual care product.','"Is this a new launch, and are we looking at patients, clinicians or both? I\'ll assume an early-stage product in the US over the next six months, so adoption and completed visits matter more than profit. I\'ll go rationale, ecosystem, North Star, goals, trade-offs."']],
+ check:['Asked about scope','Named maturity','Stated assumptions','Announced plan']},
+'at-rationale':{how:'Purpose → business model → beneficiaries → strategic value → what winning looks like.',items:[
+ ['Why does Facebook Marketplace exist?','It helps people buy and sell locally with people they can trust, using Facebook identity and community. The business model is indirect: engagement, ads, and some shipping and seller fees. It keeps people returning to Facebook with high intent. Winning means more successful, safe local transactions that bring people back.'],
+ ['Why does WhatsApp offer business messaging?','People prefer messaging businesses over calling or email. Businesses pay for API messaging and click-to-WhatsApp ads, so it is a major monetization path for a free app. Winning means conversations that resolve customer needs quickly, with users trusting that businesses won\'t spam them.']],
+ check:['Purpose','Business model','Beneficiaries','What winning means']},
+'at-ecosystem':{how:'Each side: value received → one health metric. Include fulfillment and economics.',items:[
+ ['Define value and one metric each for buyers and sellers on a used-goods marketplace.','Buyers get good items nearby at fair prices: metric, weekly buyers completing a purchase. Sellers get quick, safe sales: metric, share of new listings that sell within 7 days. Fulfillment: meet-up or shipping completion rate. Trust: scam reports per 1,000 transactions.'],
+ ['Ecosystem metrics for a food-delivery app.','Customers: orders delivered on time per week. Restaurants: weekly revenue per active restaurant. Couriers: earnings per active hour. Platform: contribution margin per order. Each side must stay healthy or the loop breaks.']],
+ check:['Every side named','Value stated','One metric per side','Fulfillment or economics included']},
+'at-nsm':{how:'Candidate → precise definition → compare an alternative → why better → how it could be gamed.',items:[
+ ['Choose a North Star for a virtual care product.','Weekly completed appropriate visits, meaning visits where the patient got care that did not need escalation within 7 days. Alternative: sign-ups, but that measures interest, not care. Completed appropriate visits captures realized value and drives revenue. Risk: clinicians could rush visits, so I\'d watch resolution and repeat-visit rates.'],
+ ['North Star for Instagram Reels.','Daily time spent on Reels by users who also engage (like, share, follow). Alternative: raw views, but it rewards autoplay. My choice ties attention to active value. Gaming risk: clickbait, so I\'d pair it with quality and creator retention guardrails.']],
+ check:['One metric','Precise definition','Compared alternative','Named gaming risk']},
+'at-define':{how:'Event, unit, numerator, denominator, cohort, window.',items:[
+ ['Define "weekly successful buyer transactions" precisely.','Count of unique transactions in a calendar week where the buyer paid or met, and neither party reported a problem or refund within 7 days. Unit: transaction. Population: all buyers in supported markets. Excludes test and fraud-flagged accounts.'],
+ ['Define 7-day activation for a messaging app.','Share of new sign-ups in a weekly cohort who send at least 5 messages to 2+ different contacts within 7 days of sign-up. Numerator: those users. Denominator: all sign-ups in that cohort.']],
+ check:['Event','Numerator and denominator','Cohort','Time window']},
+'at-decomp':{how:'Multiply drivers; check units cancel; avoid double counting.',items:[
+ ['Decompose weekly completed orders.','Weekly completed orders = weekly active buyers × orders started per active buyer × completion rate. Active buyers = new + retained + resurrected. Completion rate can split by payment success × delivery success. Units: buyers × orders/buyer × % = orders.'],
+ ['Decompose ad revenue for a feed.','Revenue = daily users × sessions per user × ad impressions per session × click-through rate × revenue per click. Or use impressions × CPM (cost per thousand impressions)/1000. Don\'t mix both paths in one tree.']],
+ check:['Formula is multiplicative','Units are consistent','No double counting','Named a lever']},
+'at-goals':{how:'Pick 2-3 drivers → baseline → target → time frame → reason; label assumptions.',items:[
+ ['Completion is 70%. Propose a goal.','Assuming 70% is the baseline and most failures are payment errors, I\'d target 75% in one quarter. That is plausible because fixing the top two payment errors could recover about half of the drop-offs. I\'d check it against the last few quarters\' variance before committing.'],
+ ['Set goals for an early-stage community app.','Two goals for the next quarter: raise 7-day activation from an assumed 30% to 36% by fixing onboarding, and raise week-4 retention of activated users from 40% to 44% via group recommendations. Both are hypothetical baselines that I\'d confirm with data.']],
+ check:['2-3 goals','Baseline + target','Time frame','Assumptions labeled']},
+'at-leadlag':{how:'Name a leading and a lagging metric; explain how you would validate the link.',items:[
+ ['Leading and lagging metrics for creator success.','Leading: share of new creators who post 3+ times in their first 2 weeks. Lagging: 90-day creator retention and monthly creator earnings. I\'d validate by checking whether early posting cohorts actually retain better, controlling for creator type.'],
+ ['Leading indicator for a subscription app\'s revenue.','Day-7 usage of the core feature by trial users predicts paid conversion and 6-month retention. I\'d confirm the correlation holds across acquisition channels before setting goals on it.']],
+ check:['Leading named','Lagging named','Link explained','Validation plan']},
+'at-guardrails':{how:'For the primary goal, name what could break: quality, safety, satisfaction, supply, cost, long-term value.',items:[
+ ['What could go wrong if Reels maximizes watch time?','Users may binge low-quality content and regret it, creators may churn if only a few go viral, and ad load may rise. Guardrails: regret and quality survey scores, creator retention and posting rate, user 28-day retention, and integrity reports.'],
+ ['Guardrails for shortening a sign-up flow.','Fake or spam account rate, verified-contact rate, 7-day activation of new sign-ups, and support tickets from locked-out users.']],
+ check:['Named harms','Matching guardrails','Covered both sides','Long-term value included']},
+'at-tradeoffs':{how:'Size both → affected segments → short vs long term → guardrails → decide → revisit trigger.',items:[
+ ['Watch time rises 3% but creator retention falls 2%. What do you do?','First size it: 2% fewer creators could mean less fresh content later, which hurts watch time long term. Which creators left? If it is small creators who rarely post, the impact is smaller; if it is mid-tier creators, it\'s serious. I\'d not ship broadly yet; I\'d test a version that boosts distribution for new creators, and ship only if creator retention stays within 0.5%.'],
+ ['More ads raise revenue 4% but sessions drop 1%.','Estimate the long-term cost: a 1% session drop compounding over months may cost more than 4% revenue now. Check which users drop: heavy users are most valuable. I\'d ship to a holdout-protected share and monitor 28-day retention; if it stays flat, roll out.']],
+ check:['Sized both effects','Segment view','Short vs long term','Decision + trigger']},
+'at-diagnosis':{how:'Clarify → verify data → localize → internal vs external → hypotheses ranked → test → act.',items:[
+ ['New registrations drop 10%. What would you check first?','Clarify: week over week, sudden or gradual, and which registration step. Verify tracking: any logging or definition change? Localize by platform, app version, country, and acquisition channel. If it\'s one version on Android, suspect a release bug. If it\'s one channel, check marketing spend or a partner change. External: holidays or a competitor launch. Then confirm with the funnel and fix or roll back.'],
+ ['Messages sent per user fell 5% this week.','Check it\'s real (tracking change, holiday), then split into users × messages per user to see if it\'s fewer senders or less sending. Slice by platform, country, version. Check releases like a composer change or a bug. If it\'s seasonal, compare to last year.']],
+ check:['Verified data first','Localized by slices','Internal + external','Ranked next steps']},
+'at-experiment':{how:'Hypothesis → unit → primary metric → guardrails → sample and duration → decision rule.',items:[
+ ['Evaluate a shorter sign-up flow without harming account quality.','Hypothesis: removing two steps raises sign-up completion by 5% relative. Randomize by device for new visitors. Primary metric: completed sign-ups. Guardrails: spam account rate and 7-day activation. Run two full weeks to cover weekly patterns. Ship if completion rises with no guardrail degrading beyond agreed thresholds.'],
+ ['How would you test a change in a two-sided marketplace?','User-level A/B can leak because buyers and sellers interact. I\'d use geo or time-based switchback tests, measure completed transactions and both sides\' health, and watch for spillover effects.']],
+ check:['Hypothesis','Unit + metric','Guardrails','Decision rule']}
 };
 
-function updateClock() {
- if (!session) return;
- const remaining = Math.max(0,Math.ceil((session.end-Date.now())/1000));
- $('clock').textContent = Math.floor(remaining/60) + ':' + String(remaining%60).padStart(2,'0');
- if (!remaining) {finish(true); return;}
- const elapsed = session.minutes - remaining/60;
- let boundary = 0;
- const phase = plans[session.minutes].find(([length]) => {boundary += length; return elapsed < boundary;});
- $('step').textContent = session.exercise ? session.title : (phase ? phase[1] : '');
+// 30-minute worked examples, phase by phase
+const WORKED = [
+ {id:'w-ps1',t:'PS',title:'Design a product for people moving to a new city',phases:[
+  ['Clarify and motivation','Ask your questions, state assumptions and explain why this matters.','I\'ll assume a mobile product for US movers, open to any Meta surface. Moving is one of life\'s biggest transitions; people lose their support network overnight. Today they rely on search, local forums and luck. The gap: trusted, relevant community in the first months. Meta knows groups, events and friends-of-friends, so it is well placed. Mission: help newcomers feel at home within their first months.'],
+  ['Ecosystem and segments','List the players, then segment the side you choose.','Players: newcomers, long-time locals, local groups and businesses, landlords and employers. I\'ll serve newcomers. Segments by life stage and motivation: students, early-career movers, families, and retirees.'],
+  ['Choose a segment','State criteria and pick.','Criteria: reach, underserved need, Meta fit. Students have built-in structure. Families have needs that center on schools and housing. Early-career movers are numerous, isolated and heavy social users. I choose early-career movers.'],
+  ['Journey and problem','Walk the journey and choose one pain.','Trigger: they arrive. Discovery: don\'t know where people like them hang out. Consideration: unsure if a group is right. Action: going alone to a first event is awkward. Follow-up: one-off meetups don\'t turn into friendships. The most frequent and severe pain is converting first contact into repeat connection.'],
+  ['Solutions and choice','Three distinct options, then pick and explain.','1) "New in town" badge and group suggestions. 2) Small recurring cohorts of 6 newcomers matched by interest, meeting weekly for a month. 3) Local host program with trusted residents. Cohorts best target repeat connection; I\'d pick them, trading off ops effort.'],
+  ['MVP and summary','Walk the MVP, risks and summary.','Entry: Facebook prompts after a location change. Pick interests, join a 4-week cohort with a weekly plan and group chat. Value moment: seeing the same faces at week three. MVP: two cities, three interests. Risk: no-shows; mitigate with reminders and small commitment. Summary: cohorts turn first meetups into friendships for early-career movers.']]},
+ {id:'w-at1',t:'AT',title:'Define success for Facebook Marketplace',phases:[
+  ['Clarify and rationale','Scope and why the product exists.','I\'ll look at Marketplace overall in the US, a mature product, over a quarter. It exists to make local buying and selling easy and trustworthy, using real identity. It drives high-intent visits and some revenue from ads and shipping fees.'],
+  ['Ecosystem value','Each side\'s value and a metric.','Buyers: good items nearby, measured by weekly buyers with a completed purchase. Sellers: fast, safe sales, measured by share of listings sold in 7 days. Platform: trust, measured by scam reports per 1,000 conversations.'],
+  ['North Star','Choose, define, compare, critique.','Weekly successful transactions: a buyer-seller conversation that leads to a confirmed sale with no dispute within 7 days. Better than listings, which measure supply, not value. Gaming risk: pushing low-value items; I\'d watch item value and repeat usage.'],
+  ['Decomposition and goals','Driver tree and two goals.','Successful transactions = active buyers × conversations per buyer × conversion to sale × no-dispute rate. Goals for the quarter, with assumed baselines: lift conversation-to-sale from 20% to 22% via better price guidance, and cut disputes from 3% to 2.5% via verified profiles.'],
+  ['Trade-offs','Name a tension and decide.','Shipping increases reach but adds fees and changes the local, trusted feel. If shipping raises transactions 5% but dispute rates double for shipped items, I\'d keep shipping to categories with low dispute risk and revisit after buyer protection improves.']]},
+ {id:'w-ps2',t:'PS',title:'Design a product for family caregivers',phases:[
+  ['Clarify and motivation','Assumptions and why.','I\'ll assume adult children caring for an aging parent, in the US, mobile-first. Caregiving is stressful, unpaid and isolating; many juggle jobs. Today they use phone calls, spreadsheets and group texts. Meta fits because care is coordinated through family networks it already hosts. Mission: make caring for a parent less lonely and less chaotic.'],
+  ['Audience','Ecosystem, segments, choice.','Players: caregivers, the parent, siblings, doctors, paid aides. Caregiver segments: the solo primary carer, the long-distance sibling, the sandwich-generation parent. Criteria: reach, pain, fit. I choose the solo primary carer: highest pain and most underserved.'],
+  ['Problems','Journey and one pain.','Pains: tracking medications and appointments, getting siblings to help, emotional burnout, understanding medical info. Coordination with siblings is frequent and severe, and Meta\'s family graph is a unique advantage. I pick sibling coordination.'],
+  ['Solutions and MVP','Options, choice, MVP.','1) Shared care calendar in Messenger. 2) Task board where siblings claim tasks with nudges. 3) A weekly AI summary of the parent\'s status sent to the family. I\'d pick the task board, because it turns intent into action. MVP: tasks, claiming, reminders in Messenger. Risk: privacy of health info; keep it opt-in and private to the family group.']]},
+ {id:'w-at2',t:'AT',title:'New registrations drop 10%: diagnose and respond',phases:[
+  ['Clarify','What do you confirm first?','Is it 10% week over week, sudden or gradual, globally or in one market, and is registration defined as completed sign-up? I\'d assume a sudden drop this week.'],
+  ['Verify the data','Rule out tracking.','Check logging changes, pipeline delays, and definition changes. Compare server-side counts to client events. If tracking is fine, the drop is real.'],
+  ['Localize','Slice it.','Split by platform, app version, country, channel and funnel step. Suppose it\'s concentrated on Android, latest version, at the phone verification step.'],
+  ['Hypotheses and test','Rank causes and test.','Most likely: the new release broke SMS verification. Next: a carrier issue in one country. Test: reproduce on the new build, compare verification success by version and carrier.'],
+  ['Act and guard','Decide and monitor.','Roll back or hotfix verification, add an alert on verification success rate, and confirm registrations recover. Guardrail: fake-account rate, in case a quick fix weakens verification.']]}
+];
+
+// 60-minute cases
+const CASES = {
+ PS:['Design a product for people moving to a new city.','Improve Instagram for small businesses.','Design a product for family caregivers.','Design a product for local volunteering.','Improve the experience for first-time travelers.','Design a product for language learners.','Design a product to help people eat healthier.','Build a product for remote workers who feel isolated.','Design a product for high-school students choosing a career.','Improve how people find trustworthy local services.','Design an AI assistant for small-business owners on WhatsApp.','Design a product for people recovering from an injury.'],
+ AT:['Define success for Facebook Marketplace.','Define success for Instagram Reels.','Define success for WhatsApp business messaging.','New registrations drop 10%. Diagnose and respond.','Define success for a virtual care marketplace.','Watch time rises while creator retention falls. Evaluate the trade-off.','Define success for Facebook Groups.','Set goals for a new AI assistant inside Messenger.','Instagram Stories posts fall 8% week over week. Investigate.','Define success for Facebook Dating.','Should Marketplace add a buyer fee? Evaluate.','Define success for Meta AI glasses.']
+};
+const CASE_PHASES = {
+ PS:[['Clarify and plan',3,'1-2 questions, assumptions, plan'],['Motivation and mission',5,'Need, alternatives, gap, fit, why now'],['Audience',10,'Ecosystem, 3-4 segments, criteria, pick one'],['Problems',10,'Journey, 3+ pains, rank, pick one'],['Solutions',10,'3 distinct options, pick one, MVP flow'],['Wrap up',2,'Risks and a 2-line summary']],
+ AT:[['Clarify and plan',3,'Scope, maturity, horizon, plan'],['Rationale',5,'Purpose, model, beneficiaries, winning'],['Measurement',15,'Ecosystem value, North Star, definition, driver tree'],['Goals',5,'2-3 goals with baseline, target, time'],['Trade-offs',10,'Tension, guardrails, decision, revisit trigger'],['Wrap up',2,'Summarize North Star, goals and decision']]
+};
+const SIGNALS = {
+ PS:[['Motivation and landscape',['ps-mission','ps-clarify']],['Audience',['ps-ecosystem','ps-segment','ps-segprio']],['Problem prioritization',['ps-journey','ps-probprio']],['Solution quality',['ps-solutions','ps-solprio','ps-mvp']],['Adaptability and communication',['ps-senior']]],
+ AT:[['Product rationale',['at-clarify','at-rationale']],['Measurement and North Star',['at-ecosystem','at-nsm','at-define','at-decomp']],['Meaningful goals',['at-goals','at-leadlag']],['Trade-off evaluation',['at-guardrails','at-tradeoffs']],['Diagnosis and rigor',['at-diagnosis','at-experiment']]]
+};
+const SLOTS = [
+ {id:'s9',time:'9 AM',min:5,kind:'recall',t:'PS',label:'Product Sense recall'},
+ {id:'s11',time:'11 AM',min:15,kind:'drill',t:'AT',label:'Analytical drill'},
+ {id:'s13',time:'1 PM',min:5,kind:'recall',t:'AT',label:'Analytical recall'},
+ {id:'s15',time:'3 PM',min:15,kind:'drill',t:'PS',label:'Product Sense drill'},
+ {id:'s17',time:'5 PM',min:5,kind:'recall',t:'MIX',label:'Mixed recall'},
+ {id:'s19',time:'7 PM',min:30,kind:'guided',t:'ALT',label:'Guided worked example'},
+ {id:'s20',time:'8 PM',min:60,kind:'case',t:'ALT',label:'Deep practice (alternate days)'}
+];
+const RESOURCES = [
+ ['Ben Erez: guide to Product Sense','https://www.lennysnewsletter.com/p/the-definitive-guide-to-mastering','Read one section per 15-minute slot, matched to the current skill (segments, problems, solutions).'],
+ ['Ben Erez resources (Maven)','https://maven.com/ben-erez','Finish the Product Sense lecture in 10-minute chunks.'],
+ ['Ben Erez AI Practice Copilot','https://maven.com/ben-erez','Weeks 1-2: watch one worked section at a time. Week 3+: answer first, then compare. Use it for the 60-minute slot.'],
+ ['Product Alliance','https://www.productalliance.com/','Pick one expert example that matches today\'s skill. Never a whole module in one sitting.'],
+ ['Excalidraw','https://excalidraw.com/','Practice the case layout: four boxes for Product Sense, a driver tree for Analytical. Use in every 60-minute case.']
+];
+
+</script>
+<script>
+{
+const KEY='meta-prep-v2';
+const DEFAULT_EXAM='';const PRIV=/*PRIV*/false;
+const DAY=86400000;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dayDiff=(a,b)=>Math.round((parseDay(b)-parseDay(a))/DAY);
+const skill=id=>SKILLS.find(s=>s.id===id);
+const blank=()=>({v:2,u:0,start:dkey(),exam:DEFAULT_EXAM,c:{},d:{},log:[],ans:{},we:{},cases:{PS:0,AT:0}});
+let S=blank();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
+let db=null,docRef=null,ready=false,writing=false,dirty=false,syncNote='This device only';
+let sess=null,tick=null,coach=null;
+
+// ---------- persistence ----------
+function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}dirty=true;push()}
+async function push(){if(!docRef||!ready||writing||!dirty)return;writing=true;dirty=false;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&e.code==='quota_exceeded'){S.log=S.log.slice(-150);S.ans={}}}writing=false;if(dirty)setTimeout(push,800)}
+function adopt(r){if(r&&r.u>S.u){S=Object.assign(blank(),r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!sess)render()}}
+(async()=>{if(!window.claude||!claude.use)return;
+ try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/state');
+   const t=setTimeout(()=>{syncNote='Sync not reachable yet'},10000);
+   docRef.onSnapshot(snap=>{if(snap.metadata.fromCache)return;clearTimeout(t);ready=true;syncNote='Synced across your devices';
+     if(snap.exists)adopt(snap.data());if(!snap.exists||S.u>(snap.data()?.u||0)){dirty=true;push()}},()=>{clearTimeout(t);syncNote='This device only'})}}
+ }catch(e){}
+ try{coach=await claude.use('sample')}catch(e){coach=null}
+ if(!sess)render()})();
+
+// ---------- plan ----------
+function examDay(){return S.exam?S.exam.slice(0,10):null}
+function phaseIndex(day=dkey()){const ex=examDay();if(!ex)return Math.min(4,Math.floor(dayDiff(S.start,day)/4));
+ const left=dayDiff(day,ex);if(left<=0)return 7;if(left===1)return 6;if(left<=5)return 5;
+ const total=Math.max(1,dayDiff(S.start,ex)-5),done=dayDiff(S.start,day);return Math.max(0,Math.min(4,Math.floor(done/total*5)))}
+function phaseRanges(){const ex=examDay();if(!ex)return null;const s=parseDay(S.start),e=parseDay(ex),total=Math.max(1,dayDiff(S.start,ex)-5);const add=n=>{const d=new Date(s);d.setDate(d.getDate()+n);return d};const sub=n=>{const d=new Date(e);d.setDate(d.getDate()-n);return d};
+ const r=[];for(let i=0;i<5;i++)r.push([add(Math.round(i*total/5)),add(Math.round((i+1)*total/5)-1)]);r.push([sub(5),sub(2)]);r.push([sub(1),sub(1)]);r.push([e,e]);return r}
+const fmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function dayNo(){return Math.max(0,dayDiff(S.start,dkey()))}
+function tracksToday(){return dayNo()%2?['PS','AT']:['AT','PS']} // [midday drill, evening apply]
+function eveningKind(ph,t){if(ph>=6)return 'none';if(ph===5)return 'mock';if(ph===4)return 'case';if(ph===3)return 'guidedcase';return WORKED.some(w=>w.t===t&&!weDone(w))?'worked':'guidedcase'}
+function slots(){const ph=phaseIndex(),[mt,et]=tracksToday(),ek=eveningKind(ph,et);
+ const L=[{id:'am',time:'Morning',min:8,kind:'warm',label:'Warm start',sub:'Blank-page skeletons, then mixed flashcards'}];
+ if(ph<=5)L.push({id:'mid',time:'Midday',min:15,kind:'drill',t:mt,label:'Skill rep · '+tn(mt),sub:'One skill, answer first, then compare'});
+ if(ek!=='none')L.push({id:'eve',time:'Evening',min:ek==='mock'?60:ek==='worked'?30:45,kind:ek,t:et,label:{worked:'Worked example',guidedcase:'Guided case',case:'Independent case',mock:'Timed mock + review'}[ek]+' · '+tn(et),sub:{worked:'Try each phase yourself, then see a model answer',guidedcase:'Full case with hints and a phase timer',case:'Full case, no hints, then score yourself',mock:'Strict 45 minutes, then 15 minutes of review'}[ek]});
+ if(ph>=6)L.push({id:'mid',time:'Midday',min:10,kind:'warm',label:'Light warm-up',sub:'Skeletons and a few cards. Rest after.'});
+ L.push({id:'night',time:'Bedtime',min:3,kind:'night',label:'Sleep review',sub:'Re-flip what you missed today'});return L}
+const tn=t=>t==='PS'?'Product Sense':t==='AT'?'Analytical':'Mixed';
+const doneToday=id=>S.log.some(l=>l.day===dkey()&&l.slot===id);
+function logSess(slot,kind,t,extra){S.log.push(Object.assign({day:dkey(),ts:Date.now(),slot,kind,t},extra||{}));if(S.log.length>400)S.log=S.log.slice(-400);save()}
+
+// ---------- spaced repetition ----------
+const IV=[0,1,3,7,14,30];
+const unlocked=id=>skill(id).p<=Math.min(4,phaseIndex());
+const isDue=c=>{const r=S.c[c.id];return r&&r.due<=Date.now()};
+function pickCards(track,n,newMax){const now=Date.now();const pool=CARDS.filter(c=>track==='MIX'||skill(c.s).t===track);
+ const due=pool.filter(isDue).sort((a,b)=>(S.c[b.id].x-S.c[a.id].x)||(S.c[a.id].due-S.c[b.id].due));
+ const ph=Math.min(4,phaseIndex());const fresh=pool.filter(c=>!S.c[c.id]&&unlocked(c.s)).sort((a,b)=>(skill(b.s).p===ph)-(skill(a.s).p===ph)||skill(a.s).p-skill(b.s).p);
+ let q=due.slice(0,n);q=q.concat(fresh.slice(0,Math.max(0,Math.min(newMax,n-q.length))));
+ if(q.length<Math.min(4,n)){const ahead=pool.filter(c=>S.c[c.id]&&!q.includes(c)).sort((a,b)=>S.c[a.id].due-S.c[b.id].due);q=q.concat(ahead.slice(0,n-q.length))}
+ if(track==='MIX'){const a=q.filter(c=>skill(c.s).t==='PS'),b=q.filter(c=>skill(c.s).t==='AT');q=[];while(a.length||b.length){if(a.length)q.push(a.shift());if(b.length)q.push(b.shift())}}
+ return q}
+function preview(id,g){const r=S.c[id]||{l:0};if(g===0)return '10 min';if(g===1)return Math.max(1,Math.round(IV[Math.max(1,r.l)]/2))+'d';const l=Math.min(5,r.l+(g===2?1:2));return IV[l]+'d'}
+function rateCard(id,g){const r=Object.assign({l:0,x:0,g:0,n:0},S.c[id]);r.n++;r.last=dkey();r.lg=g;
+ if(g===0){r.l=0;r.x++;r.due=Date.now()+600000}else if(g===1){r.l=Math.max(1,r.l);r.due=Date.now()+Math.max(1,Math.round(IV[r.l]/2))*DAY-3600000}else{r.l=Math.min(5,r.l+(g===2?1:2));r.g++;r.due=Date.now()+IV[r.l]*DAY-3600000}
+ S.c[id]=r;save()}
+
+// ---------- competency stages ----------
+const STAGES=['Not started','Introduced','Understood','Recalled','Interview-ready'];
+function stage(id){const cs=CARDS.filter(c=>c.s===id),rs=cs.map(c=>S.c[c.id]),dr=S.d[id]||[];
+ if(!rs.some(Boolean)&&!dr.length)return 0;
+ const und=rs.every(r=>r&&r.g>0)||dr.some(x=>x.sc>=3);if(!und)return 1;
+ const rec=rs.every(r=>r&&r.l>=3);if(!rec)return 2;
+ const best=dr.slice(-3).filter(x=>x.sc>=4).length;return best>=2?4:3}
+function weakness(id){return CARDS.filter(c=>c.s===id).reduce((a,c)=>a+(S.c[c.id]?.x||0),0)-((S.d[id]||[]).slice(-2).reduce((a,x)=>a+(x.sc-3),0))}
+function pickDrillSkill(t){const ph=Math.min(4,phaseIndex());const c=SKILLS.filter(s=>s.t===t&&s.p<=ph);
+ return c.map(s=>{const dr=S.d[s.id]||[];const recent=dr.length&&dr[dr.length-1].day===dkey();return {s,k:stage(s.id)*10-(s.p===ph?6:0)-weakness(s.id)*2+(recent?15:0)+dr.length}}).sort((a,b)=>a.k-b.k)[0].s}
+
+// ---------- routing ----------
+const TABS=[['today','Today','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['practice','Practice','M4 5h16v11H8l-4 4zM8 9h8M8 12h5'],['maps','Maps','M4 6h6v5H4zM14 13h6v5h-6zM10 8.5h2a2 2 0 0 1 2 2v5'],['progress','Progress','M4 20V10M10 20V4M16 20v-7M22 20H2'],['links','Links','M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1']];
+function route(){return (location.hash||'#today').slice(1)}
+window.go=go;function go(h){sess=null;stopTick();if(location.hash==='#'+h)render();else location.hash=h}
+window.addEventListener('hashchange',()=>{sess=null;stopTick();render();scrollTo(0,0)});
+function renderTabs(){const r=sess?'practice':route();$('#tabs').innerHTML=TABS.map(([id,l,d])=>`<a href="#${id}" class="${r===id?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${l}</a>`).join('')}
+function render(){renderTabs();const v=$('#view');if(sess){v.innerHTML=renderSess();bindSess();return}
+ const r=route();v.innerHTML=({today:vToday,practice:vPractice,maps:vMaps,progress:vProgress,links:vLinks}[r]||vToday)();}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+
+// ---------- Today ----------
+function vToday(){const ex=examDay();const left=ex?dayDiff(dkey(),ex):null;const ph=phaseIndex();const P=PHASES[ph];const L=slots();
+ const nxt=L.find(s=>!doneToday(s.id));const dueN=CARDS.filter(isDue).length;
+ const ready=SKILLS.filter(s=>stage(s.id)>=4).length;const streak=(()=>{let n=0,d=new Date();while(S.log.some(l=>l.day===dkey(d))){n++;d.setDate(d.getDate()-1)}return n})();
+ const rg=phaseRanges();
+ return `<div class="hero">${ex?`<div class="big">${Math.max(0,left)}</div><p style="font-weight:700;font-size:18px">${left===1?'day':'days'} to your screen · ${fmt(parseDay(ex))}</p>`:`<h1>Set your interview date</h1><p>The plan paces itself to the day you choose.</p><p style="margin-top:10px"><button onclick="go('progress')">Set date</button></p>`}
+ <div class="chain" aria-label="Product Sense cue"><span>WHY</span><i>→</i><span>WHO</span><i>→</i><span>WHAT</span><i>→</i><span>HOW</span></div>
+ <div class="chain" aria-label="Analytical cue"><span>WHY</span><i>→</i><span>VALUE</span><i>→</i><span>GOAL</span><i>→</i><span>BALANCE</span></div></div>
+ ${nxt?`<button class="next" onclick="startSlot('${nxt.id}')"><span class="small" style="opacity:.75">Up next · ${nxt.min} min</span><b>${esc(nxt.label)}</b><span class="small">${esc(nxt.sub)}</span></button>`:`<button class="next" onclick="startRecall('MIX',8,2,'bonus')"><span class="small" style="opacity:.75">All done today</span><b>Bonus round</b><span class="small">${dueN?dueN+' cards are due':'Practice ahead with 8 cards'}</span></button>`}
+ <div class="stats"><div><b>${dueN}</b><span class="small">cards due</span></div><div><b>${streak}</b><span class="small">day streak</span></div><div><b>${ready}/${SKILLS.length}</b><span class="small">skills ready</span></div></div>
+ <h2>Today’s plan</h2>
+ ${L.map(s=>`<div class="slot"><span class="t small">${s.time}</span><div><b>${esc(s.label)}</b> <span class="mute small">${s.min} min</span><div class="mute small">${esc(s.sub)}</div></div><button class="q" aria-label="Start ${esc(s.label)}" onclick="startSlot('${s.id}')"><span class="d ${doneToday(s.id)?'on':''}" style="display:inline-grid;width:24px;height:24px;border:0">${doneToday(s.id)?'✓':'▶'}</span></button></div>`).join('')}
+ <div class="box soft"><div class="row sp"><b>Phase ${ph+1} of 8 · ${P.name}</b>${rg?`<span class="small mute">${fmt(rg[ph][0])}${+rg[ph][0]!==+rg[ph][1]?'–'+fmt(rg[ph][1]):''}</span>`:''}</div>
+ <div class="phases">${PHASES.map((_,i)=>`<div class="${i<ph?'done':i===ph?'now':''}"></div>`).join('')}</div>
+ <p class="small" style="margin:0"><span class="tag PS">PS</span> ${esc(P.ps)}<br><span class="tag AT">AT</span> ${esc(P.at)}</p></div>
+ <details class="more box"><summary>Why the plan looks like this</summary>
+ <p class="small">Four short anchors a day beat many scattered ones: they are easy to keep, and each uses a method with strong evidence for memory.</p>
+ <p class="small"><b>Warm start:</b> you rebuild both frameworks on a blank page before seeing anything (retrieval practice), then mix Product Sense and Analytical cards (interleaving helps you pick the right tool under pressure).<br><b>Skill rep:</b> you answer before seeing the model (the generation effect), one skill at a time, alternating tracks each day.<br><b>Evening:</b> the other track, so both interviews get a focused block every day. It moves from worked examples to guided, independent and then timed cases as scaffolding fades.<br><b>Sleep review:</b> a 3-minute re-flip of misses right before sleep helps them consolidate.<br>Cards you miss come back in 10 minutes, then 1, 3, 7, 14 and 30 days. Always say answers out loud.</p></details>`}
+
+// ---------- Practice hub ----------
+let pt='MIX';window.pRecall=()=>startRecall(pt,8,3,'free');window.pDrill=()=>startDrill(pt==='MIX'?tracksToday()[0]:pt,null,'free');window.pWorked=()=>startWorked(pt==='MIX'?tracksToday()[1]:pt,'free');window.pCase=()=>startCase(pt==='MIX'?tracksToday()[1]:pt,phaseIndex()>=5?'mock':phaseIndex()===4?'case':'guidedcase','free');
+function vPractice(){return `<h1>Practice</h1><p class="mute">Pick a track and length. The app chooses the content.</p>
+ <div class="seg" role="group" aria-label="Track">${[['MIX','Both'],['PS','Product Sense'],['AT','Analytical']].map(([k,l])=>`<button aria-pressed="${pt===k}" onclick="setPt('${k}')">${l}</button>`).join('')}</div>
+ <div class="tiles">
+ <button onclick="pRecall()"><b>5 min</b>Flashcards<br><span class="mute small">${CARDS.filter(c=>isDue(c)&&(pt==='MIX'||skill(c.s).t===pt)).length} due</span></button>
+ <button onclick="pDrill()"><b>15 min</b>Skill rep<br><span class="mute small">Weakest skill first</span></button>
+ <button onclick="pWorked()"><b>30 min</b>Worked example<br><span class="mute small">Phase by phase</span></button>
+ <button onclick="pCase()"><b>60 min</b>Full case<br><span class="mute small">45 min + review</span></button>
+ </div>
+ <h2 style="margin-top:24px">Drill a specific skill</h2>
+ ${['PS','AT'].map(t=>`<h3><span class="tag ${t}">${t}</span> ${tn(t)}</h3>${SKILLS.filter(s=>s.t===t).map(s=>`<div class="skill"><button class="q" style="text-align:left;border:0;padding:4px 0" onclick="startDrill('${t}','${s.id}','free')">${esc(s.n)}</button><span class="small mute">${STAGES[stage(s.id)]}</span></div>`).join('')}`).join('')}`}
+window.setPt=k=>{pt=k;render()};
+
+// ---------- sessions ----------
+window.startSlot=id=>{const s=slots().find(x=>x.id===id);if(!s)return;
+ if(s.kind==='warm')return startRecall('MIX',s.id==='mid'?6:10,phaseIndex()>=6?0:5,id,true);
+ if(s.kind==='night')return startNight(id);
+ if(s.kind==='drill')return startDrill(s.t,null,id);
+ if(s.kind==='worked')return startWorked(s.t,id);
+ return startCase(s.t,s.kind,id)};
+function begin(o){sess=o;stopTick();render();scrollTo(0,0)}
+window.startRecall=(track,n,newMax,slot,skel)=>{const q=pickCards(track,n,newMax);const items=(skel?['skPS','skAT']:[]).concat(q.map(c=>c.id));
+ if(!items.length){toast('Nothing to review yet');return}begin({type:'recall',slot,track,items,i:0,shown:false,res:[]})};
+function startNight(slot){const today=dkey();let ids=CARDS.filter(c=>S.c[c.id]&&S.c[c.id].last===today&&S.c[c.id].lg<=1).map(c=>c.id);
+ if(!ids.length)ids=pickCards('MIX',3,0).map(c=>c.id);if(!ids.length){logSess(slot,'night','MIX');toast('Nothing missed today. Sleep well.');render();return}
+ begin({type:'recall',slot,track:'MIX',items:ids,i:0,shown:false,res:[],night:true})}
+window.startDrill=(t,sid,slot)=>{const s=sid?skill(sid):pickDrillSkill(t);const D=DRILLS[s.id];const k=(S.d[s.id]||[]).length%D.items.length;begin({type:'drill',slot,t:s.t,sid:s.id,k,shown:false,sc:0,end:Date.now()+12*60000})};
+const weDone=w=>(S.we[w.id]||0)>=w.phases.length;
+window.startWorked=(t,slot)=>{const list=WORKED.filter(w=>w.t===t);const w=list.find(x=>!weDone(x))||list[(S.log.filter(l=>l.kind==='worked'&&l.t===t).length)%list.length];begin({type:'worked',slot,t,wid:w.id,i:0,shown:false})};
+window.startCase=(t,mode,slot)=>{const list=CASES[t];const idx=(S.cases[t]||0)%list.length;begin({type:'case',slot,t,mode,prompt:list[idx],idx,i:0,phaseEnd:null,start:null,txt:[],scores:{},review:false})};
+
+const SKEL={skPS:['Product Sense skeleton','From memory, say the phases in order with minutes for each.','Clarify (1-2 questions, plan) → Motivation and mission ~5 → Audience: ecosystem, segments, pick one ~10 → Problems: journey, rank, pick one ~10 → Solutions: 3 options, pick one, MVP ~10 → Summary. No KPI section.'],
+ skAT:['Analytical skeleton','From memory, say the phases in order with minutes for each.','Clarify (scope, maturity, horizon) → Rationale ~5 → Measurement: ecosystem value, North Star, definition, driver tree ~15 → Goals: 2-3 with baseline and target ~5 → Trade-offs: guardrails, decision, revisit trigger ~10.']};
+function cardOf(id){if(SKEL[id])return {id,s:id==='skPS'?'ps-clarify':'at-clarify',q:SKEL[id][0]+': '+SKEL[id][1],a:SKEL[id][2],sk:true};return CARDS.find(c=>c.id===id)}
+function renderSess(){const s=sess;
+ if(s.type==='recall'){if(s.i>=s.items.length){const miss=s.res.filter(r=>r.g<=1).map(r=>cardOf(r.id));return `<h1>${s.night?'Done. Sleep on it.':'Session complete'}</h1><p>${s.res.filter(r=>r.g>=2).length} of ${s.res.length} recalled.</p>${miss.length?`<div class="box"><b>Coming back soon</b>${miss.map(c=>`<p class="small">${esc(skill(c.s).n)}: ${esc(c.q)}</p>`).join('')}</div>`:''}<button class="p" onclick="finish()">Save and finish</button>`}
+  const c=cardOf(s.items[s.i]);const sk=skill(c.s);
+  return `<div class="row sp"><button class="q" onclick="quit()">✕ Exit</button><span class="small mute">${s.i+1} / ${s.items.length}</span></div>
+  <div class="bar" style="margin:10px 0"><i style="width:${s.i/s.items.length*100}%"></i></div>
+  <div class="card"><div><span class="tag ${sk.t}">${sk.t}</span> <span class="small mute">${esc(c.sk?'Blank-page recall':sk.n)}</span><p class="q" style="margin-top:12px">${esc(c.q)}</p></div>
+  ${s.shown?`<div class="ans">${esc(c.a)}</div>`:`<p class="mute small">Say it out loud first. Then reveal.</p>`}</div>
+  ${s.shown?`<p class="small mute" style="margin:0 0 6px">How well did you recall it?</p><div class="rate">${['Missed','Partly','Got it','Easy'].map((l,g)=>`<button onclick="rate(${g})">${l}<small>${c.sk?'':preview(c.id,g)}</small></button>`).join('')}</div>`:`<button class="p" style="width:100%" onclick="reveal()">Reveal answer</button>`}`}
+ if(s.type==='drill'){const sk=skill(s.sid),D=DRILLS[s.sid],[pr,model]=D.items[s.k];const key='dr:'+s.sid+':'+s.k;
+  return `<div class="row sp"><button class="q" onclick="quit()">✕ Exit</button><span class="timer" id="tm"></span></div>
+  <p style="margin-top:12px"><span class="tag ${sk.t}">${sk.t}</span> <b>${esc(sk.n)}</b> · ${STAGES[stage(s.sid)]}</p>
+  <h2>${esc(pr)}</h2><p class="mute small"><b>Shape:</b> ${esc(D.how)}</p>
+  <textarea id="txt" placeholder="Say it out loud, then jot your key points here.">${esc(S.ans[key]||'')}</textarea>
+  ${s.shown?`<div class="ans"><b>Model answer</b><p style="margin:6px 0 0">${esc(model)}</p></div>
+  <div class="box chk"><b>Check your answer</b>${D.check.map((x,i)=>`<label><input type="checkbox" data-ck="${i}">${esc(x)}</label>`).join('')}</div>
+  ${coachBox(sk.t,pr,'drill')}
+  <p><b>Score yourself</b> <span class="small mute">1 missing · 3 clear · 5 senior-level</span></p><div class="score">${[1,2,3,4,5].map(n=>`<button aria-pressed="${s.sc===n}" onclick="setSc(${n})">${n}</button>`).join('')}</div>
+  <p></p><button class="p" style="width:100%" ${s.sc?'':'disabled'} onclick="finish()">Save and finish</button>`:`<p></p><button class="p" style="width:100%" onclick="reveal()">Compare with model answer</button>`}`}
+ if(s.type==='worked'){const w=WORKED.find(x=>x.id===s.wid);if(s.i>=w.phases.length)return `<h1>Worked example done</h1><p>Tomorrow’s cards will include the skills you just used.</p><button class="p" onclick="finish()">Save and finish</button>`;
+  const [h,ask,model]=w.phases[s.i];const key='we:'+w.id+':'+s.i;
+  return `<div class="row sp"><button class="q" onclick="quit()">✕ Exit</button><span class="small mute">Step ${s.i+1} / ${w.phases.length}</span></div>
+  <div class="bar" style="margin:10px 0"><i style="width:${s.i/w.phases.length*100}%"></i></div>
+  <p><span class="tag ${w.t}">${w.t}</span> ${esc(w.title)}</p><h2>${esc(h)}</h2><p>${esc(ask)}</p>
+  <textarea id="txt" placeholder="Your version first. Short bullet points are fine.">${esc(S.ans[key]||'')}</textarea>
+  ${s.shown?`<div class="ans"><b>Model</b><p style="margin:6px 0 0">${esc(model)}</p></div><p class="small mute">Spot one thing the model did that you didn’t. Say it out loud.</p><button class="p" style="width:100%" onclick="nextStep()">Next step</button>`:`<p></p><button class="p" style="width:100%" onclick="reveal()">Show model</button>`}`}
+ if(s.type==='case'){const ph=CASE_PHASES[s.t],sig=SIGNALS[s.t];
+  if(s.review){return `<h1>Review</h1><p class="mute">${esc(s.prompt)}</p>
+  <p class="small">Score each signal from 1 to 5. Be strict: 3 means clear and credible, 4 means specific with strong trade-offs.</p>
+  ${sig.map(([n],i)=>`<p style="margin:14px 0 6px"><b>${esc(n)}</b></p><div class="score">${[1,2,3,4,5].map(v=>`<button aria-pressed="${s.scores[i]===v}" onclick="caseSc(${i},${v})">${v}</button>`).join('')}</div>`).join('')}
+  ${coachBox(s.t,s.prompt,'case')}
+  <div class="box soft small"><b>Debrief questions</b><br>Where did I lose specificity? Which decision did I not justify? Did I finish every phase? What will I change next time?</div>
+  <button class="p" style="width:100%" ${Object.keys(s.scores).length===sig.length?'':'disabled'} onclick="finish()">Save and finish</button>`}
+  if(s.i<0||s.start===null)return `<div class="row sp"><button class="q" onclick="quit()">✕ Exit</button><span class="tag ${s.t}">${tn(s.t)}</span></div>
+  <h1 style="margin-top:14px">${esc(s.prompt)}</h1>
+  <p>${{guidedcase:'Guided: each phase shows hints and a timer. Go over time if you need to.',case:'Independent: no hints. Watch the phase timer.',mock:'Mock: 45 minutes, no hints, no notes. Treat it as the real screen.'}[s.mode]}</p>
+  <div class="tl">${ph.map(([n,m])=>`<div style="flex:${m}">${m}m</div>`).join('')}</div>
+  <p class="small mute">Open <a href="https://excalidraw.com/" target="_blank" rel="noopener">Excalidraw</a> in another tab to sketch, or use paper. Speak every answer out loud.</p>
+  <button class="p" style="width:100%" onclick="caseGo()">Start the clock</button>`;
+  const [n,m,hint]=ph[s.i];const sk=s.t==='PS'?['ps-clarify','ps-mission','ps-segment','ps-probprio','ps-solprio','ps-mvp']:['at-clarify','at-rationale','at-nsm','at-goals','at-tradeoffs','at-tradeoffs'];const D=DRILLS[sk[s.i]];
+  return `<div class="row sp"><button class="q" onclick="quit()">✕ Exit</button><div style="text-align:right"><span class="timer" id="tm"></span><div class="small mute" id="tt"></div></div></div>
+  <div class="tl" style="margin-top:12px">${ph.map(([x,mm],j)=>`<div style="flex:${mm};opacity:${j===s.i?1:j<s.i?.35:.6}">${j===s.i&&mm>=5?esc(x):''}</div>`).join('')}</div>
+  <p class="small mute" style="margin:0">${esc(s.prompt)}</p><h2>${esc(n)}</h2>
+  ${s.mode!=='mock'?`<p class="mute">${esc(hint)}</p>`:''}${s.mode==='guidedcase'?`<div class="box soft small"><b>Hint:</b> ${esc(D.how)}</div>`:''}
+  <textarea id="txt" placeholder="Key points (optional, speak the full answer)">${esc(s.txt[s.i]||'')}</textarea><p></p>
+  <button class="p" style="width:100%" onclick="caseNext()">${s.i<ph.length-1?'Next phase':'Finish and review'}</button>`}
+ return ''}
+function coachBox(t,prompt,kind){if(!coach)return `<div class="box soft small"><b>Want feedback?</b> Paste your notes into the Ben Erez Copilot or a coaching chat. <button class="q" onclick="copyPrompt()">Copy coaching prompt</button></div>`;
+ return `<div class="box"><div class="row sp"><b>AI coach</b><button class="q" id="cb" onclick="askCoach()">Get feedback</button></div><p class="small mute" style="margin:6px 0 0">Practice only. No AI in the real screen.</p><div class="fb small" id="fbk" style="margin-top:8px"></div></div>`}
+function bindSess(){const t=$('#txt');if(t)t.addEventListener('input',()=>{const s=sess;if(s.type==='case'){s.txt[s.i]=t.value;return}const key=s.type==='drill'?'dr:'+s.sid+':'+s.k:'we:'+s.wid+':'+s.i;S.ans[key]=t.value.slice(0,3000);clearTimeout(bindSess.t);bindSess.t=setTimeout(save,1200)});
+ if((sess.type==='drill')||(sess.type==='case'&&sess.start!==null&&!sess.review))startTick()}
+function startTick(){stopTick();const f=()=>{const el=$('#tm');if(!el||!sess){stopTick();return}const end=sess.type==='drill'?sess.end:sess.phaseEnd;const r=Math.round((end-Date.now())/1000);el.textContent=(r<0?'+':'')+Math.floor(Math.abs(r)/60)+':'+String(Math.abs(r)%60).padStart(2,'0');el.classList.toggle('over',r<0);
+ const tt=$('#tt');if(tt&&sess.start){const e=Math.round((Date.now()-sess.start)/60000);tt.textContent=e+' of 45 min used'}};f();tick=setInterval(f,1000)}
+function stopTick(){if(tick)clearInterval(tick);tick=null}
+window.reveal=()=>{sess.shown=true;render()};
+window.rate=g=>{const s=sess,id=s.items[s.i];s.res.push({id,g});if(!SKEL[id])rateCard(id,g);else if(g<=1){S.c[id]={l:0,x:(S.c[id]?.x||0)+1,last:dkey(),lg:g,due:Date.now()};save()}
+ if(g===0&&!s.night&&!SKEL[id]&&s.items.filter(x=>x===id).length<2)s.items.push(id);s.i++;s.shown=false;render()};
+window.setSc=n=>{sess.sc=n;render()};
+window.nextStep=()=>{const s=sess;S.we[s.wid]=Math.max(S.we[s.wid]||0,s.i+1);save();s.i++;s.shown=false;render();scrollTo(0,0)};
+window.caseGo=()=>{const s=sess;s.start=Date.now();s.i=0;s.phaseEnd=Date.now()+CASE_PHASES[s.t][0][1]*60000;render()};
+window.caseNext=()=>{const s=sess,ph=CASE_PHASES[s.t];if(s.i<ph.length-1){s.i++;s.phaseEnd=Date.now()+ph[s.i][1]*60000;render();scrollTo(0,0)}else{s.review=true;s.mins=Math.round((Date.now()-s.start)/60000);stopTick();render();scrollTo(0,0)}};
+window.caseSc=(i,v)=>{sess.scores[i]=v;render()};
+window.quit=()=>{sess=null;stopTick();render()};
+window.finish=()=>{const s=sess;if(!s)return;
+ if(s.type==='recall')logSess(s.slot,s.night?'night':'recall',s.track,{n:s.res.length,ok:s.res.filter(r=>r.g>=2).length});
+ if(s.type==='drill'){(S.d[s.sid]=S.d[s.sid]||[]).push({day:dkey(),sc:s.sc,k:s.k});logSess(s.slot,'drill',s.t,{sid:s.sid,sc:s.sc})}
+ if(s.type==='worked')logSess(s.slot,'worked',s.t,{wid:s.wid});
+ if(s.type==='case'){SIGNALS[s.t].forEach(([n,ids],i)=>ids.forEach(id=>(S.d[id]=S.d[id]||[]).push({day:dkey(),sc:s.scores[i],c:1})));S.cases[s.t]=(S.cases[s.t]||0)+1;logSess(s.slot,s.mode,s.t,{mins:s.mins,avg:+(Object.values(s.scores).reduce((a,b)=>a+b,0)/SIGNALS[s.t].length).toFixed(1)})}
+ sess=null;stopTick();toast('Saved');location.hash='today';render();scrollTo(0,0)};
+function coachText(){const s=sess;if(s.type==='drill'){const [pr,model]=DRILLS[s.sid].items[s.k];return {prompt:pr,answer:$('#txt')?.value||'',kind:'skill drill on '+skill(s.sid).n,model}}
+ return {prompt:s.prompt,answer:CASE_PHASES[s.t].map(([n],i)=>n+': '+(s.txt[i]||'(spoken, not written)')).join('\n'),kind:'full '+tn(s.t)+' case',model:''}}
+window.copyPrompt=async()=>{const c=coachText();const p=`Act as a strict Meta PM interviewer for an L6 candidate (L7 stretch). This is a ${c.kind}.\nQuestion: ${c.prompt}\nMy notes:\n${c.answer}\nScore me 1-5 on the official ${sessTrack()} signals, name my two biggest gaps, and show how a strong L6 answer would differ. Be concise.`;
+ try{await navigator.clipboard.writeText(p);toast('Copied')}catch(e){toast('Copy failed')}};
+const sessTrack=()=>tn(sess.t)==='Product Sense'?'Product Sense (motivation, audience, problem prioritization, solution quality)':'Analytical Thinking (product rationale, measurable goals, measuring impact, trade-offs)';
+window.askCoach=async()=>{if(!coach)return;const c=coachText();const out=$('#fbk'),b=$('#cb');if(!c.answer.trim()){out.textContent='Write a few notes first so there is something to review.';return}
+ b.disabled=true;out.textContent='Reviewing…';
+ const p=`You are a Meta product manager interviewer calibrating an L6 candidate (L7 stretch) in a ${c.kind}. Evaluate only against Meta's ${sessTrack()} signals.\nQuestion: ${c.prompt}\nCandidate notes (they also spoke aloud, so notes may be terse):\n${c.answer}\n${c.model?'Reference answer for calibration: '+c.model+'\n':''}\nReply in plain text, under 170 words, in this format:\nScore: n/5\nStrong: one sentence\nFix first: two bullet points, each a concrete change\nSay this instead: one or two sentences a strong L6 would say.\nBe direct. No preamble.`;
+ try{const r=await coach(p,{modelTier:'default',onText:({text})=>{out.textContent=text}});out.textContent=r.text}catch(e){out.textContent=e&&e.code==='not_granted'?'AI feedback is off for this page.':e&&e.code==='rate_limited'?'Too many requests. Try again in a minute.':'Feedback is not available right now.'}
+ b.disabled=false};
+
+// ---------- Maps ----------
+function vMaps(){const ps=[['1','Clarify and plan','Restate. Ask 1-2 questions that change the answer. State assumptions. Announce the plan.','Too many questions. Not saying the plan out loud.',3],
+ ['2','WHY · Motivation','Human need, today’s alternatives, the gap, why this company, why now. One-line mission with no feature in it.','Jumping straight to users or features. Forcing a Meta surface onto a standalone prompt.',5],
+ ['3','WHO · Audience','Ecosystem players → pick a side → 3-4 segments by motivation, behavior, lifecycle or need → criteria first (reach, underserved need, fit) → pick one.','Demographic segments. Picking without criteria.',10],
+ ['4','WHAT · Problems','Journey: trigger, discovery, consideration, action, fulfillment, follow-up. 3+ pains. Rank by frequency × severity, then fit. Pick one.','Listing features as problems. Not saying why others wait.',10],
+ ['5','HOW · Solutions','Three distinct mechanisms: incremental, workflow or platform, bold bet. Compare impact, effort, risk. Pick one. Walk the MVP from entry to value moment. Risks, then a 2-line summary.','Three versions of one idea. No decision. Adding a KPI section.',10]];
+ const at=[['1','Clarify and plan','Surface, maturity stage, objective, population, time horizon. Assumptions. Plan.','Skipping maturity, which changes the North Star.',3],
+ ['2','WHY · Rationale','Purpose, business model, who benefits, strategic value, what winning looks like.','Describing features instead of value.',5],
+ ['3','VALUE · Measurement','Each side’s value and one health metric. North Star: measurable, interpretable, influenceable. Precise definition. Compare an alternative. Driver tree.','Vanity metrics like app opens. Vague definitions.',15],
+ ['4','GOAL · Goals','2-3 influenceable drivers. Baseline, target, time frame, reason. Label assumed numbers.','Fabricated baselines stated as fact.',5],
+ ['5','BALANCE · Trade-offs','Guardrails for each goal. Size both sides of a tension, check segments and long-term effects, decide, give a revisit trigger.','“It depends” with no decision.',10]];
+ const block=(t,arr,title,cue)=>`<section class="${t}"><h2><span class="tag ${t}">${t}</span> ${title}</h2><p class="mute">${cue} · 45 minutes, about 35 working</p>
+ <div class="tl">${arr.map(a=>`<div style="flex:${a[4]}">${a[4]}m</div>`).join('')}</div>
+ <div class="map">${arr.map(a=>`<details class="step"><summary><span class="n">${a[0]}</span><h3>${esc(a[1])}</h3><span class="mute">${a[4]}m</span></summary><div class="body"><p>${esc(a[2])}</p><p class="small"><b style="color:var(--acc2)">Trap:</b> ${esc(a[3])}</p></div></details>`).join('')}</div></section>`;
+ return `<h1>Framework maps</h1><p class="mute">Tap a step to open it. Try saying each step before you tap.</p>
+ ${block('PS',ps,'Product Sense','WHY → WHO → WHAT → HOW')}
+ ${block('AT',at,'Analytical Thinking','WHY → VALUE → GOAL → BALANCE')}
+ <section class="box"><h2>Pick a segment: worked grid</h2><p class="small mute">Example: language learners. State criteria first, then compare.</p>
+ <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left">Segment</th><th>Reach</th><th>Unmet need</th><th>Fit</th></tr></thead><tbody>
+ ${[['Casual learners','High','Low','Med'],['Career learners','Med','Med','Low'],['Immigrants','High','High','High']].map((r,i)=>`<tr style="border-top:1px solid var(--line);${i===2?'font-weight:700;color:var(--acc2)':''}"><td style="padding:8px 0">${r[0]}</td><td style="text-align:center">${r[1]}</td><td style="text-align:center">${r[2]}</td><td style="text-align:center">${r[3]}</td></tr>`).join('')}</tbody></table></section>
+ <section class="box"><h2>Driver tree: worked example</h2><p class="small mute">Weekly completed orders, a marketplace.</p>
+ <div class="tree"><div><b>Weekly completed orders</b></div><div class="tree"><div>Active buyers <span class="mute">(new + retained + returning)</span></div><div>× Orders started per buyer</div><div>× Completion rate <div class="tree"><div>Payment success × delivery success</div></div></div></div></div>
+ <p class="small">Check: buyers × orders/buyer × % = orders. Units cancel, no double counting.</p></section>
+ <section class="box"><h2>Metric dropped: the order of checks</h2>
+ <div class="map">${['Clarify: how big, since when, absolute or relative, which definition','Verify: tracking, logging, pipeline, definition changes','Localize: platform, version, country, segment, channel, funnel step','Explain: internal (release, pricing, outage) vs external (season, competitor, news)','Test the top hypothesis fast, then act: roll back, fix, monitor with a guardrail'].map((x,i)=>`<div class="row" style="flex-wrap:nowrap;gap:10px"><span class="step" style="border:0"><span class="n" style="width:36px;height:36px;font-size:18px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:var(--bg)">${i+1}</span></span><span>${esc(x)}</span></div>`).join('')}</div></section>`}
+
+// ---------- Progress ----------
+function vProgress(){const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const k=dkey(d);return S.log.filter(l=>l.day===k).length});const mx=Math.max(1,...days);
+ const weak=SKILLS.filter(s=>stage(s.id)>0).sort((a,b)=>weakness(b.id)-weakness(a.id)).filter(s=>weakness(s.id)>0).slice(0,4);
+ const cases=S.log.filter(l=>['case','mock','guidedcase'].includes(l.kind)).slice(-6).reverse();
+ return `<h1>Progress</h1>
+ <div class="stats"><div><b>${S.log.length}</b><span class="small">sessions</span></div><div><b>${Object.keys(S.c).filter(k=>!SKEL[k]).length}/${CARDS.length}</b><span class="small">cards seen</span></div><div><b>${SKILLS.filter(s=>stage(s.id)>=3).length}</b><span class="small">skills recalled</span></div></div>
+ <p class="small mute" style="margin:0">Sessions, last 14 days</p><div class="act">${days.map(n=>`<div style="height:${n/mx*100}%" title="${n}"></div>`).join('')}</div>
+ ${weak.length?`<div class="box"><b>Weak spots</b><p class="small mute">Missed most often. The app brings these back sooner.</p>${weak.map(s=>`<div class="row sp"><span>${esc(s.n)}</span><button class="q" onclick="startDrill('${s.t}','${s.id}','free')">Drill</button></div>`).join('')}</div>`:''}
+ <p class="small mute">Stages: <span style="color:var(--acc2)">■</span> introduced, understood, recalled (survived a 3-day gap) · <span style="color:var(--ok)">■</span> interview-ready (recalled and two drill or case scores of 4+)</p>
+ ${['PS','AT'].map(t=>`<h2><span class="tag ${t}">${t}</span> ${tn(t)}</h2>${SKILLS.filter(s=>s.t===t).map(s=>{const st=stage(s.id);return `<div class="skill"><div><b>${esc(s.n)}</b><div class="small mute">${STAGES[st]}</div></div><div class="dots" aria-label="${STAGES[st]}">${[1,2,3,4].map(i=>`<i class="${i<=st?(st===4?'r':'on'):''}"></i>`).join('')}</div></div>`}).join('')}`).join('')}
+ ${cases.length?`<h2>Recent cases</h2>${cases.map(l=>`<div class="skill"><span>${esc(tn(l.t))} · ${esc(l.day)}</span><b>${l.avg??'–'}/5</b></div>`).join('')}`:''}
+ <h2 style="margin-top:24px">Settings</h2>
+ <div class="box"><label for="ex"><b>Interview date and time</b></label><p class="small mute" style="margin:2px 0 8px">The plan paces itself backward from this date.</p><input type="datetime-local" id="ex" value="${esc(S.exam?S.exam.slice(0,16):'')}"><p></p>
+ <label for="st"><b>Plan start date</b></label><input type="date" id="st" value="${esc(S.start)}"><p></p><button class="p" onclick="saveSet()">Save</button></div>
+ <div class="box"><b>Sync and backup</b><p class="small mute">${esc(syncNote)}. Progress is saved on this device${docRef?' and synced to your account':''}.</p>
+ <div class="row"><button class="q" onclick="copyBk()">Copy backup</button></div><p></p><label for="rs" class="small">Restore: paste a backup and press Restore</label><textarea id="rs" style="min-height:80px"></textarea><p></p><button class="q" onclick="restore()">Restore</button></div>`}
+window.saveSet=()=>{const e=$('#ex').value,s=$('#st').value;S.exam=e||'';if(s)S.start=s;save();toast('Saved');render()};
+window.copyBk=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copied')}catch(e){$('#rs').value=JSON.stringify(S);toast('Select and copy the text')}};
+window.restore=()=>{try{const r=JSON.parse($('#rs').value);if(!r||typeof r.c!=='object'||!Array.isArray(r.log))throw 0;S=Object.assign(blank(),r);save();toast('Restored');render()}catch(e){toast('That backup is not valid')}};
+
+// ---------- Links ----------
+function vLinks(){const ph=Math.min(5,phaseIndex());return `<h1>Resources</h1><p class="mute">Use them in small pieces matched to today’s skill, never a whole course at once.</p>
+ ${RESOURCES.filter(r=>r[3]!=='private'||PRIV).map(([n,u,w])=>`<div class="box"><a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b></a><p class="small" style="margin:6px 0 0">${esc(w)}</p></div>`).join('')}
+ <div class="box soft"><b>This phase: ${esc(PHASES[ph].name)}</b><p class="small" style="margin:6px 0 0">${['Watch one Copilot worked example on motivation and one on product rationale. Do not attempt full cases yet.','Copilot: segmentation and North Star sections only. Answer each yourself before revealing.','Copilot: solution generation and metric trees. Compare your version with the model.','Run one guided Copilot case per track. Use its scoring and log the score here.','Do one independent Copilot case per track. Read your scores against the official signals.','One timed mock per track per day with a human or Copilot. Debrief within 10 minutes.'][ph]}</p></div>
+ <div class="box"><b>Add to your iPhone home screen</b><p class="small" style="margin:6px 0 0">In Safari, tap Share, then Add to Home Screen. It opens like an app.</p></div>`}
+
+render();
 }
-function pickCards(minutes) {
- const level = $('level').value;
- const perTrack = {5:1,15:2,30:3,60:4}[minutes];
- const groups = tracks.map((_,i) => cards.filter(card => card.track === i && (level === 'all' || card.level === level))
-   .sort((a,b) => Number(isDue(b))-Number(isDue(a)) || lapses(b)-lapses(a) ||
-     (data.reviews[a.id]?.due || 0)-(data.reviews[b.id]?.due || 0))
-   .slice(0,perTrack));
- return groups[0].flatMap((card,i) => [card,groups[1][i]]);
-}
-function showCard() {
- const card = session.queue[session.index];
- $('card').classList.toggle('analytical',card.track === 1);
- $('track').textContent = tracks[card.track] + ' · ' + card.level + ' · ' + (session.index+1) + '/' + session.queue.length;
- $('prompt').textContent = card.question;
- $('explanation').textContent = card.method;
- $('example').textContent = 'Example. ' + card.example;
- $('answer').hidden = true;
- $('ratings').hidden = true;
- $('reveal').hidden = false;
- $('prompt').focus();
-}
-function finish(expired = false) {
- const count = session.index;
- const exercise = session.exercise;
- if (count || expired) {data.sessions++; save();}
- clearInterval(interval);
- session = null;
- $('session').hidden = true;
- $('completion').hidden = false;
- $('recap').textContent = count + (exercise ? ' practice steps completed.' : (count === 1 ? ' card rated.' : ' cards rated.')) + (expired ? ' Your timer ended.' : '');
- for (const button of document.querySelectorAll('[data-minutes]')) button.disabled = false;
- $('level').disabled = false;
- refresh();
-}
-for (const button of document.querySelectorAll('[data-minutes]')) button.onclick = () => {
- const minutes = Number(button.dataset.minutes);
- const track = $('practice-track').selectedIndex;
- const practice = practiceCases[track];
- const mock = minutes === 60 && $('practice-mode').selectedIndex === 1;
- let exercise;
- if (minutes === 15) exercise = [practice.drill, ['Try it again from memory','Pick a different product and apply the same reasoning aloud.','Explain the assumption that would make you choose a different segment or metric.']];
- if (minutes === 30) exercise = practice.steps;
- if (minutes === 60) {
-   const debrief = ['Debrief','Score each of the four rubric dimensions. Identify one decision you would explain differently and redo it aloud.','Use 1 for missing, 2 for stated without reasoning, and 3 for a clear choice with evidence or a trade-off. Check the library for the four dimensions.'];
-   exercise = mock ? [['Mock prompt',practice.title + '. Spend up to 45 minutes answering aloud and sketching your reasoning. Use the follow-up to pressure-test your answer.', ''],practice.challenge,debrief] : [...practice.steps,practice.challenge,debrief];
- }
- session = {minutes, end:Date.now()+minutes*60000, queue:pickCards(minutes), index:0, exercise, notes:[], mock, track, title:practice.title};
- $('practice').hidden = !exercise;
- $('card').hidden = Boolean(exercise);
- $('reveal').hidden = Boolean(exercise);
- $('ratings').hidden = true;
- $('session').hidden = false;
- $('completion').hidden = true;
- for (const choice of document.querySelectorAll('[data-minutes]')) choice.disabled = true;
- $('level').disabled = true;
- updateClock();
- interval = setInterval(updateClock,250);
- if (exercise) showExercise();
- else showCard();
-};
-$('stop').onclick = () => finish();
-$('reveal').onclick = () => {
- $('answer').hidden = false;
- $('ratings').hidden = false;
- $('reveal').hidden = true;
- $('ratings').querySelector('button').focus();
-};
-for (const button of document.querySelectorAll('[data-rating]')) button.onclick = () => {
- const card = session.queue[session.index];
- const prior = data.reviews[card.id] || {interval:0,count:0,misses:0};
- const rating = button.dataset.rating;
- const intervalDays = rating === 'again' ? 0 : rating === 'hard' ? 1 : Math.min(60,prior.interval ? prior.interval*2 : 2);
- data.reviews[card.id] = {due:Date.now()+(intervalDays ? intervalDays*day : 600000),interval:intervalDays,count:prior.count+1,misses:prior.misses+Number(rating !== 'good')};
- save();
- session.index++;
- if (session.index === session.queue.length) finish();
- else {refresh(); showCard();}
-};
-for (const button of document.querySelectorAll('[data-view]')) button.onclick = () => {
- for (const tab of document.querySelectorAll('[data-view]')) {
-   const active = tab === button;
-   tab.setAttribute('aria-pressed',String(active));
-   $(tab.dataset.view).hidden = !active;
- }
- refresh();
-};
-$('date').onchange = event => {data.date = event.target.value; save(); refresh();};
-$('export').onclick = () => {
- const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- const url = URL.createObjectURL(blob);
- const link = document.createElement('a');
- link.href = url;
- link.download = 'meta-prep-backup.json';
- document.body.append(link);
- link.click();
- link.remove();
- setTimeout(() => URL.revokeObjectURL(url),30000);
-};
-$('import').onclick = () => {
- if (session) {$('status').textContent = 'End your session before importing a backup.'; return;}
- $('backup').click();
-};
-$('backup').onchange = async event => {
- const file = event.target.files[0];
- event.target.value = '';
- if (!file) return;
- let imported;
- try {
-   if (file.size > 65536) throw Error('Backup is too large');
-   imported = validate(JSON.parse(await file.text()));
- } catch {$('status').textContent = 'That file could not be read as a Meta Prep backup.'; return;}
- if (session || !confirm('Replace this browser’s progress and interview date with this backup?')) return;
- data = imported;
- if (save()) $('status').textContent = 'Backup restored.';
- refresh();
-};
-buildLibrary();
-refresh();
 </script>
 </body>
 </html>
