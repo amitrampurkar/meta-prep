@@ -447,6 +447,7 @@ function vToday(){const ex=examDay();const left=ex?dayDiff(dkey(),ex):null;const
  <div class="chain" aria-label="Analytical cue"><span>WHY</span><i>→</i><span>VALUE</span><i>→</i><span>GOAL</span><i>→</i><span>BALANCE</span></div></div>
  ${nxt?`<button class="next" onclick="startSlot('${nxt.id}')"><span class="small" style="opacity:.75">Up next · ${nxt.min} min</span><b>${esc(nxt.label)}</b><span class="small">${esc(nxt.sub)}</span></button>`:`<button class="next" onclick="startRecall('MIX',8,2,'bonus')"><span class="small" style="opacity:.75">All done today</span><b>Bonus round</b><span class="small">${dueN?dueN+' cards are due':'Practice ahead with 8 cards'}</span></button>`}
  <div class="stats"><div><b>${dueN}</b><span class="small">cards due</span></div><div><b>${streak}</b><span class="small">day streak</span></div><div><b>${ready}/${SKILLS.length}</b><span class="small">skills ready</span></div></div>
+ ${msBox()}
  <h2>Today’s plan</h2>
  ${L.map(s=>`<div class="slot"><span class="t small">${s.time}</span><div><b>${esc(s.label)}</b> <span class="mute small">${s.min} min</span><div class="mute small">${esc(s.sub)}</div></div><button class="q" aria-label="Start ${esc(s.label)}" onclick="startSlot('${s.id}')"><span class="d ${doneToday(s.id)?'on':''}" style="display:inline-grid;width:24px;height:24px;border:0">${doneToday(s.id)?'✓':'▶'}</span></button></div>`).join('')}
  <div class="box soft"><div class="row sp"><b>Phase ${ph+1} of 8 · ${P.name}</b>${rg?`<span class="small mute">${fmt(rg[ph][0])}${+rg[ph][0]!==+rg[ph][1]?'–'+fmt(rg[ph][1]):''}</span>`:''}</div>
@@ -456,6 +457,9 @@ function vToday(){const ex=examDay();const left=ex?dayDiff(dkey(),ex):null;const
  <p class="small">Four short anchors a day beat many scattered ones: they are easy to keep, and each uses a method with strong evidence for memory.</p>
  <p class="small"><b>Warm start:</b> you rebuild both frameworks on a blank page before seeing anything (retrieval practice), then mix Product Sense and Analytical cards (interleaving helps you pick the right tool under pressure).<br><b>Mixed skill reps:</b> one Product Sense step and one Analytical step, each on your weakest skill in that track. You answer before seeing the model (the generation effect).<br><b>Evening:</b> a case that alternates tracks daily and moves from worked examples to guided, then independent cases as hints fade. In the last week, timed mocks run at 11 AM (Analytical) and 1 PM (Product Sense), the same slots as the real screen.<br><b>Sleep review:</b> a 3-minute re-flip of misses right before sleep helps them consolidate.<br>Cards you miss come back in 10 minutes, then 1, 3, 7, 14 and 30 days. Always say answers out loud.</p></details>`}
 
+function msBox(){const M=(typeof MILESTONES!=='undefined'?MILESTONES:[]);const today=dkey();const now=M.filter(m=>m.date===today),up=M.filter(m=>m.date>today).slice(0,2);if(!now.length&&!up.length)return '';
+ return `${now.map((m,i)=>`<div class="box" style="border-color:var(--acc)"><b>Milestone today</b><p style="margin:4px 0 8px">${esc(m.what)}</p>${doneToday('ms'+i)?'<span class="tag">Done ✓</span>':`<button class="q" onclick="msDone(${i})">Mark done</button>`}</div>`).join('')}${up.length?`<p class="small mute">Coming up: ${up.map(m=>esc(fmt(parseDay(m.date))+' · '+m.what)).join(' · ')}</p>`:''}`}
+window.msDone=i=>{logSess('ms'+i,'milestone','MIX');render()};
 // ---------- Practice hub ----------
 let pt='MIX';window.pRecall=()=>startRecall(pt,8,3,'free');window.pDrill=()=>startDrill(pt==='MIX'?tracksToday()[0]:pt,null,'free');window.pWorked=()=>startWorked(pt==='MIX'?tracksToday()[1]:pt,'free');window.pCase=()=>startCase(pt==='MIX'?tracksToday()[1]:pt,phaseIndex()>=5?'mock':phaseIndex()===4?'case':'guidedcase','free');
 function vPractice(){return `<h1>Practice</h1><p class="mute">Pick a track and length. The app chooses the content.</p>
@@ -520,6 +524,7 @@ function renderSess(){const s=sess;
   if(s.review){return `<h1>Review</h1><p class="mute">${esc(s.prompt)}</p>
   <p class="small">Score each signal from 1 to 5. Be strict: 3 means clear and credible, 4 means specific with strong trade-offs.</p>
   ${sig.map(([n],i)=>`<p style="margin:14px 0 6px"><b>${esc(n)}</b></p><div class="score">${[1,2,3,4,5].map(v=>`<button aria-pressed="${s.scores[i]===v}" onclick="caseSc(${i},${v})">${v}</button>`).join('')}</div>`).join('')}
+  <p style="margin:18px 0 6px"><b>Copilot score</b> <span class="small mute">optional · run the case through Ben’s Copilot and log its overall score</span></p><div class="score">${[1,2,3,4,5].map(v=>`<button aria-pressed="${s.cop===v}" onclick="copSc(${v})">${v}</button>`).join('')}</div><p></p>
   ${coachBox(s.t,s.prompt,'case')}
   <div class="box soft small"><b>Debrief questions</b><br>Where did I lose specificity? Which decision did I not justify? Did I finish every phase? What will I change next time?</div>
   <button class="p" style="width:100%" ${Object.keys(s.scores).length===sig.length?'':'disabled'} onclick="finish()">Save and finish</button>`}
@@ -551,13 +556,13 @@ window.setSc=n=>{sess.sc=n;render()};
 window.nextStep=()=>{const s=sess;S.we[s.wid]=Math.max(S.we[s.wid]||0,s.i+1);save();s.i++;s.shown=false;render();scrollTo(0,0)};
 window.caseGo=()=>{const s=sess;s.start=Date.now();s.i=0;s.phaseEnd=Date.now()+CASE_PHASES[s.t][0][1]*60000;render()};
 window.caseNext=()=>{const s=sess,ph=CASE_PHASES[s.t];if(s.i<ph.length-1){s.i++;s.phaseEnd=Date.now()+ph[s.i][1]*60000;render();scrollTo(0,0)}else{s.review=true;s.mins=Math.round((Date.now()-s.start)/60000);stopTick();render();scrollTo(0,0)}};
-window.caseSc=(i,v)=>{sess.scores[i]=v;render()};
+window.caseSc=(i,v)=>{sess.scores[i]=v;render()};window.copSc=v=>{sess.cop=sess.cop===v?undefined:v;render()};
 window.quit=()=>{sess=null;stopTick();render()};
 window.finish=()=>{const s=sess;if(!s)return;
  if(s.type==='recall')logSess(s.slot,s.night?'night':'recall',s.track,{n:s.res.length,ok:s.res.filter(r=>r.g>=2).length});
  if(s.type==='drill'){(S.d[s.sid]=S.d[s.sid]||[]).push({day:dkey(),sc:s.sc,k:s.k});logSess(s.chain?s.slot+'-1':s.slot,'drill',s.t,{sid:s.sid,sc:s.sc});if(s.chain){toast('Saved. Now the '+tn(s.chain)+' step.');startDrill(s.chain,null,s.slot);return}}
  if(s.type==='worked')logSess(s.slot,'worked',s.t,{wid:s.wid});
- if(s.type==='case'){SIGNALS[s.t].forEach(([n,ids],i)=>ids.forEach(id=>(S.d[id]=S.d[id]||[]).push({day:dkey(),sc:s.scores[i],c:1})));S.cases[s.t]=(S.cases[s.t]||0)+1;logSess(s.slot,s.mode,s.t,{mins:s.mins,avg:+(Object.values(s.scores).reduce((a,b)=>a+b,0)/SIGNALS[s.t].length).toFixed(1)})}
+ if(s.type==='case'){SIGNALS[s.t].forEach(([n,ids],i)=>ids.forEach(id=>(S.d[id]=S.d[id]||[]).push({day:dkey(),sc:s.scores[i],c:1})));S.cases[s.t]=(S.cases[s.t]||0)+1;logSess(s.slot,s.mode,s.t,{cop:s.cop,mins:s.mins,avg:+(Object.values(s.scores).reduce((a,b)=>a+b,0)/SIGNALS[s.t].length).toFixed(1)})}
  sess=null;stopTick();toast('Saved');location.hash='today';render();scrollTo(0,0)};
 function coachText(){const s=sess;if(s.type==='drill'){const [pr,model]=DRILLS[s.sid].items[s.k];return {prompt:pr,answer:$('#txt')?.value||'',kind:'skill drill on '+skill(s.sid).n,model}}
  return {prompt:s.prompt,answer:CASE_PHASES[s.t].map(([n],i)=>n+': '+(s.txt[i]||'(spoken, not written)')).join('\n'),kind:'full '+tn(s.t)+' case',model:''}}
@@ -606,7 +611,7 @@ function vProgress(){const days=[...Array(14)].map((_,i)=>{const d=new Date();d.
  ${weak.length?`<div class="box"><b>Weak spots</b><p class="small mute">Missed most often. The app brings these back sooner.</p>${weak.map(s=>`<div class="row sp"><span>${esc(s.n)}</span><button class="q" onclick="startDrill('${s.t}','${s.id}','free')">Drill</button></div>`).join('')}</div>`:''}
  <p class="small mute">Stages: <span style="color:var(--acc2)">■</span> introduced, understood, recalled (survived a 3-day gap) · <span style="color:var(--ok)">■</span> interview-ready (recalled and two drill or case scores of 4+)</p>
  ${['PS','AT'].map(t=>`<h2><span class="tag ${t}">${t}</span> ${tn(t)}</h2>${SKILLS.filter(s=>s.t===t).map(s=>{const st=stage(s.id);return `<div class="skill"><div><b>${esc(s.n)}</b><div class="small mute">${STAGES[st]}</div></div><div class="dots" aria-label="${STAGES[st]}">${[1,2,3,4].map(i=>`<i class="${i<=st?(st===4?'r':'on'):''}"></i>`).join('')}</div></div>`}).join('')}`).join('')}
- ${cases.length?`<h2>Recent cases</h2>${cases.map(l=>`<div class="skill"><span>${esc(tn(l.t))} · ${esc(l.day)}</span><b>${l.avg??'–'}/5</b></div>`).join('')}`:''}
+ ${cases.length?`<h2>Recent cases</h2>${cases.map(l=>`<div class="skill"><span>${esc(tn(l.t))} · ${esc(l.day)}</span><b>${l.avg??'–'}/5${l.cop?` <span class="mute small">Copilot ${l.cop}</span>`:''}</b></div>`).join('')}`:''}
  <h2 style="margin-top:24px">Settings</h2>
  <div class="box"><label for="ex"><b>Interview date and time</b></label><p class="small mute" style="margin:2px 0 8px">The plan paces itself backward from this date.</p><input type="datetime-local" id="ex" value="${esc(S.exam?S.exam.slice(0,16):'')}"><p></p>
  <label for="st"><b>Plan start date</b></label><input type="date" id="st" value="${esc(S.start)}"><p></p><button class="p" onclick="saveSet()">Save</button></div>
