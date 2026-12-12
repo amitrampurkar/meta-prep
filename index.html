@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meta Prep">
+<title>Meta PM Learning Hub</title>
+<style>
+:root{color-scheme:light;--ink:#182c25;--muted:#506059;--paper:#f5f4ee;--line:#d7ddd5;--accent:#175b45}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+main{max-width:920px;margin:auto;padding:24px 16px 56px;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(56px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{background:#193b30;color:#fff;border-radius:24px;padding:clamp(22px,5vw,46px)}
+h1,h2,h3,p{margin:0 0 .65em}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.35rem,7vw,4.4rem);margin-bottom:.25em}h2{font-size:clamp(1.8rem,5vw,2.35rem)}h3{line-height:1.3}
+header p{color:#e3f3e9}header p:last-child{margin:0}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}.muted{color:var(--muted)}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,input,select{font:inherit;min-height:44px;max-width:100%}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:650}button:disabled{opacity:.55;cursor:default}button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}a{color:var(--accent)}:focus-visible{outline:3px solid #aa5900;outline-offset:3px}
+section,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,28px);margin:14px 0;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid .panel{margin:0;background:#f8faf6}.durations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.card{background:#e9f4ed;border:0;border-left:5px solid var(--accent);min-height:175px}.card.analytical{background:#eef1fc;border-color:#485d9e}details{padding:10px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:8px 0;font-weight:700}details p{margin-top:.55em}label{display:block;margin:12px 0}select,input[type=date]{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}progress{width:100%;accent-color:var(--accent)}#clock{font-variant-numeric:tabular-nums;font-weight:750}#status{min-height:1.55em}
+@media(max-width:520px){.durations,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.library-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">Interview practice</p><h1>Meta PM Learning Hub</h1><p>Product Sense and Analytical Thinking, in equal measure.</p><p id="countdown"></p></header>
+<nav aria-label="Study views">
+<button data-view="study" aria-pressed="true">Study</button><button data-view="library" aria-pressed="false">Library</button><button data-view="progress" aria-pressed="false">Progress</button>
+</nav>
+<section id="study">
+<h2>Choose a session</h2>
+<p class="muted">Recall first, reveal the answer, then rate how well you remembered it.</p>
+<div class="durations" aria-label="Session length">
+<button data-minutes="5">5 min</button><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button><button data-minutes="60">60 min</button>
+</div>
+<label>Pace <select id="level"><option value="all">All levels</option><option>Foundation</option><option>Applied</option><option>Advanced</option></select></label>
+<p id="due"></p>
+<div id="session" hidden>
+<div class="actions"><span id="clock" role="timer"></span><button id="stop">End session</button></div>
+<p id="step"></p>
+<div class="panel card" id="card"><p class="eyebrow" id="track"></p><h3 id="prompt" tabindex="-1"></h3><div id="answer" hidden><p id="explanation"></p><p id="example"></p></div></div>
+<button id="reveal" class="primary">Reveal answer</button>
+<div id="ratings" class="actions" hidden><button data-rating="again">Again</button><button data-rating="hard">Hard</button><button data-rating="good" class="primary">Got it</button></div>
+</div>
+<div id="completion" hidden><h3>Session complete</h3><p id="recap"></p></div>
+</section>
+<section id="library" hidden>
+<h2>Concept library</h2><p class="muted">Each concept has a recall question and a worked example.</p><div id="concepts" class="grid library-grid"></div>
+<h3 style="margin-top:1.2em">Public prep resources</h3>
+<ul>
+<li><a href="https://d3no4ktch0fdq4.cloudfront.net/public/course/files/Meta_PM_interview_guide.pdf">Meta PM interview prep guide</a></li>
+<li><a href="https://www.insiderloops.com/">Insider Loops interview guides</a></li>
+<li><a href="https://www.benerez.com/projects">Ben Erez frameworks and AI Practice Copilot</a></li>
+<li><a href="https://www.productalliance.com/">Product Alliance</a></li>
+</ul>
+</section>
+<section id="progress" hidden>
+<h2>Progress and schedule</h2>
+<div id="stats" class="grid"></div>
+<p id="revision" style="margin-top:1em"></p>
+<h3>Weekly study schedule</h3>
+<ul><li>Monday and Thursday · 15 min of recall and short practice.</li><li>Tuesday and Friday · 30 min of applied prompts.</li><li>Wednesday · 5 min of due cards.</li><li>Saturday · 60 min with a mock for each track.</li><li>Sunday · 5 min of weak-area review.</li></ul>
+<label>Interview date <input id="date" type="date"></label>
+<h3>Backup</h3><p class="muted">Progress stays in this browser or Home Screen app. Export a backup to move it between devices.</p>
+<div class="actions"><button id="export">Export backup</button><button id="import">Import backup</button></div>
+<input id="backup" type="file" accept=".json,application/json" hidden>
+</section>
+<p id="status" role="status"></p>
+<noscript>Enable JavaScript to use sessions and save progress.</noscript>
+</main>
+<script>
+'use strict';
+const tracks = ['Product Sense', 'Analytical Thinking'];
+// Each entry contains a concept, recall prompt, method, and original example.
+const lessons = [
+ [
+ ['Frame the problem','How do you open an ambiguous design prompt?','Clarify who the product is for, its context, and the outcome you want. State the assumptions you will use to move forward.','For a community tool library, scope the first release to occasional borrowers in one neighborhood. Aim for reliable pickup.'],
+ ['Segment users','How do you create segments that lead to different decisions?','Segment by goals, circumstances, and behavior. Compare candidates on unmet need, frequency, and ability to reach them.','Separate first-time borrowers who need guidance from repeat borrowers who need fast rebooking.'],
+ ['Choose a problem','How do you prioritize user pain points?','Map the journey, then compare pain points on severity, frequency, and fit with the goal. Say what you would learn to check your choice.','Pickup failures block the whole journey. Check missed handoffs per confirmed booking before optimizing discovery.'],
+ ['Imagine alternatives','How can you generate meaningfully different solutions?','Propose options that change different parts of the system. Compare required behavior changes, operational cost, and likely impact.','Compare staffed pickup windows, reservation deposits, and smart lockers for missed equipment handoffs.'],
+ ['Scope an MVP','What is the smallest useful release that tests the riskiest assumption?','Pick one segment and one workflow. State what you can do manually, the signal you need, and what you can defer.','Pilot a staffed Saturday pickup with reminders. Measure completed pickups before building locker integrations.'],
+ ['Define success','How do you connect a design to an outcome and a guardrail?','Name the behavior that indicates delivered value, a leading signal, and a countermetric for a plausible harm.','Track completed borrows per active member, reserved items picked up, and late-return complaints.'],
+ ['Design for adoption','How do you handle a solution that needs two sides to show up?','Identify the side that limits value, concentrate supply and demand, and make the first useful interaction easy.','Recruit five reliable lenders in one neighborhood before opening discovery across the city.'],
+ ['Address trade-offs','How do you decide when trust requirements add friction?','Name the harm, identify the riskiest actions, and apply stronger checks there. Measure abandonment and harm by cohort.','Use identity verification for high-value tools and a basic account for low-risk items.'],
+ ['Adapt your recommendation','What do you do when new evidence undermines your original choice?','Restate which assumption changed, reconsider the target problem, and explain the next bet and what would make you reverse it.','If most misses come from volunteer cancellations, test volunteer coverage before sending borrowers more reminders.']
+ ],
+ [
+ ['Frame the decision','What comes before choosing a metric?','Clarify the product goal, the decision the metric will inform, and the unit of analysis. Define the time window.','For a neighborhood repair marketplace, decide whether to invest in matching by measuring weekly successful repairs per active requester.'],
+ ['Build a metric tree','How can you express an outcome as interpretable driver metrics?','Use compatible numerators, denominators, and time windows. Separate volume and conversion and check the identity with sample values.','1,000 requests × 60% matching × 50% completion after matching = 300 completed repairs.'],
+ ['Choose guardrails','How do you decide which metrics guard against harm?','List likely ways an intervention could raise the primary metric at a cost. Define a measurable threshold for each material risk.','When auto-matching repairs, monitor cancellations and complaint rate even if completed jobs rise.'],
+ ['Diagnose a drop','What are your first steps when a key metric falls unexpectedly?','Validate instrumentation, timing, and definitions. Localize the decline by funnel step and cohort, then test competing causes.','If Android matches fell after a release, compare event logging with backend bookings before blaming the new flow.'],
+ ['Reason with cohorts','How can an aggregate trend hide stable behavior?','Check cohort sizes and within-cohort rates. Reweight to a common mix to distinguish composition from changes in behavior.','A rise in lower-converting new requesters can lower overall completion even when each cohort holds steady.'],
+ ['Estimate impact','How do you build a transparent forecast with limited data?','Use a driver equation. State baselines, plausible ranges, and which input matters most. Distinguish relative lift from percentage points.','Increasing matching from 60% to 66% is 6 points. With 1,000 requests and 50% completion after matching, expect 30 extra repairs.'],
+ ['Design an experiment','When is a user-level A/B test a poor fit?','Check whether treatment changes outcomes for users in control. Randomize by independent cluster when spillovers are substantial and account for clustering.','Randomize repair markets when treated buyers compete for the same technicians as control buyers.'],
+ ['Interpret an experiment','What if lift is positive overall and a guardrail worsens?','Check data quality, uncertainty, and whether the guardrail crosses its agreed threshold. Decide whether to stop, adjust, or run a targeted follow-up.','If jobs rise 4% but cancellations exceed the rollout limit, pause and test confirmation timing.'],
+ ['Make a decision under uncertainty','How do you recommend a rollout when long-term effects are unknown?','Separate what the experiment estimates from unanswered questions. Use a reversible rollout, monitoring window, and stop criteria.','Ramp auto-matching to 25% of markets, monitor repeat use for four weeks, and reverse if complaints exceed the preset limit.']
+ ]
+];
+const cards = lessons.flatMap((group, track) => group.map(([name, question, method, example], i) => ({
+ id: track + '-' + i, track, name, question, method, example, level: ['Foundation','Applied','Advanced'][Math.floor(i/3)]
+})));
+const plans = {
+ 5: [[1,'Recall the core idea for each track.'],[4,'Answer both prompts aloud and rate each card.']],
+ 15: [[3,'Warm up on due concepts.'],[8,'Work a short prompt for each track.'],[4,'Compare your reasoning with the examples.']],
+ 30: [[6,'Review the weakest due concepts.'],[18,'Work two cases aloud, nine minutes per track.'],[6,'Debrief and rate your recall.']],
+ 60: [[10,'Warm up and outline both approaches.'],[20,'Run a Product Sense mock.'],[20,'Run an Analytical Thinking mock.'],[10,'Debrief both cases and rate your recall.']]
+};
+const $ = id => document.getElementById(id);
+const key = 'meta-prep-v1';
+const day = 86400000;
+const defaultDate = '2027-01-06';
+const fresh = () => ({version:1, date:defaultDate, reviews:{}, sessions:0});
+const integer = value => Number.isSafeInteger(value) && value >= 0;
+function validate(data) {
+ if (!data || data.version !== 1 || !integer(data.sessions) ||
+     typeof data.date !== 'string' || (data.date && !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) ||
+     !data.reviews || typeof data.reviews !== 'object' || Array.isArray(data.reviews)) throw Error('Invalid backup');
+ const result = {...fresh(), date:data.date, sessions:data.sessions};
+ for (const card of cards) {
+   const entry = data.reviews[card.id];
+   if (entry === undefined) continue;
+   if (!entry || ![entry.due,entry.interval,entry.count,entry.misses].every(integer) ||
+       entry.interval > 60 || entry.misses > entry.count) throw Error('Invalid review');
+   result.reviews[card.id] = {due:entry.due,interval:entry.interval,count:entry.count,misses:entry.misses};
+ }
+ return result;
+}
+let data = fresh();
+try {
+ const stored = localStorage.getItem(key);
+ if (stored) data = validate(JSON.parse(stored));
+} catch {
+ $('status').textContent = 'Saved progress could not be loaded. You can restore a backup from Progress.';
+}
+function save() {
+ try {localStorage.setItem(key,JSON.stringify(data)); return true;}
+ catch {$('status').textContent = 'This browser could not save progress. Export a backup before leaving.'; return false;}
+}
+const isDue = card => (data.reviews[card.id]?.due || 0) <= Date.now();
+const lapses = card => data.reviews[card.id]?.misses || 0;
+const dateNumber = value => Date.parse(value + 'T00:00:00Z');
+function refresh() {
+ const due = cards.filter(isDue);
+ $('due').textContent = tracks.map((name,i) => name + ' · ' + due.filter(card => card.track === i).length + ' due').join('  |  ');
+ $('date').value = data.date;
+ const now = new Date();
+ const elapsed = Math.round((dateNumber(data.date) - Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/day);
+ $('countdown').textContent = !data.date ? '' : elapsed > 0 ? elapsed + ' days until interview day' : elapsed === 0 ? 'Interview day' : 'Interview date has passed';
+ $('stats').replaceChildren(...tracks.map((name,i) => {
+   const seen = cards.filter(card => card.track === i && data.reviews[card.id]).length;
+   const panel = document.createElement('div');
+   panel.className = 'panel';
+   const title = document.createElement('h3');
+   title.textContent = name;
+   const bar = document.createElement('progress');
+   bar.max = lessons[i].length;
+   bar.value = seen;
+   bar.setAttribute('aria-label',name + ' concepts reviewed');
+   const count = document.createElement('p');
+   count.textContent = seen + ' of ' + bar.max + ' concepts reviewed';
+   panel.append(title,bar,count);
+   return panel;
+ }));
+ const weak = tracks.map((_,i) => cards.filter(card => card.track === i && lapses(card)).sort((a,b) => lapses(b)-lapses(a))[0]).filter(Boolean);
+ $('revision').textContent = data.sessions + ' sessions completed.' + (weak.length ? ' Revisit ' + weak.map(card => card.name).join(' and ') + '.' : '');
+}
+function buildLibrary() {
+ for (const [i,name] of tracks.entries()) {
+   const panel = document.createElement('div');
+   panel.className = 'panel';
+   const title = document.createElement('h3');
+   title.textContent = name;
+   panel.append(title);
+   for (const card of cards.filter(item => item.track === i)) {
+     const details = document.createElement('details');
+     const summary = document.createElement('summary');
+     summary.textContent = card.name + ' · ' + card.level;
+     details.append(summary);
+     for (const line of [card.question,card.method,card.example]) {
+       const p = document.createElement('p');
+       p.textContent = line;
+       details.append(p);
+     }
+     panel.append(details);
+   }
+   $('concepts').append(panel);
+ }
+}
+let session;
+let interval;
+function updateClock() {
+ if (!session) return;
+ const remaining = Math.max(0,Math.ceil((session.end-Date.now())/1000));
+ $('clock').textContent = Math.floor(remaining/60) + ':' + String(remaining%60).padStart(2,'0');
+ if (!remaining) {finish(true); return;}
+ const elapsed = session.minutes - remaining/60;
+ let boundary = 0;
+ const phase = plans[session.minutes].find(([length]) => {boundary += length; return elapsed < boundary;});
+ $('step').textContent = phase ? phase[1] : '';
+}
+function pickCards(minutes) {
+ const level = $('level').value;
+ const perTrack = {5:1,15:2,30:3,60:4}[minutes];
+ const groups = tracks.map((_,i) => cards.filter(card => card.track === i && (level === 'all' || card.level === level))
+   .sort((a,b) => Number(isDue(b))-Number(isDue(a)) || lapses(b)-lapses(a) ||
+     (data.reviews[a.id]?.due || 0)-(data.reviews[b.id]?.due || 0))
+   .slice(0,perTrack));
+ return groups[0].flatMap((card,i) => [card,groups[1][i]]);
+}
+function showCard() {
+ const card = session.queue[session.index];
+ $('card').classList.toggle('analytical',card.track === 1);
+ $('track').textContent = tracks[card.track] + ' · ' + card.level + ' · ' + (session.index+1) + '/' + session.queue.length;
+ $('prompt').textContent = card.question;
+ $('explanation').textContent = card.method;
+ $('example').textContent = 'Example. ' + card.example;
+ $('answer').hidden = true;
+ $('ratings').hidden = true;
+ $('reveal').hidden = false;
+ $('prompt').focus();
+}
+function finish(expired = false) {
+ const count = session.index;
+ if (count || expired) {data.sessions++; save();}
+ clearInterval(interval);
+ session = null;
+ $('session').hidden = true;
+ $('completion').hidden = false;
+ $('recap').textContent = count + (count === 1 ? ' card rated.' : ' cards rated.') + (expired ? ' Your timer ended.' : '');
+ for (const button of document.querySelectorAll('[data-minutes]')) button.disabled = false;
+ $('level').disabled = false;
+ refresh();
+}
+for (const button of document.querySelectorAll('[data-minutes]')) button.onclick = () => {
+ const minutes = Number(button.dataset.minutes);
+ session = {minutes, end:Date.now()+minutes*60000, queue:pickCards(minutes), index:0};
+ $('session').hidden = false;
+ $('completion').hidden = true;
+ for (const choice of document.querySelectorAll('[data-minutes]')) choice.disabled = true;
+ $('level').disabled = true;
+ updateClock();
+ interval = setInterval(updateClock,250);
+ showCard();
+};
+$('stop').onclick = () => finish();
+$('reveal').onclick = () => {
+ $('answer').hidden = false;
+ $('ratings').hidden = false;
+ $('reveal').hidden = true;
+ $('ratings').querySelector('button').focus();
+};
+for (const button of document.querySelectorAll('[data-rating]')) button.onclick = () => {
+ const card = session.queue[session.index];
+ const prior = data.reviews[card.id] || {interval:0,count:0,misses:0};
+ const rating = button.dataset.rating;
+ const intervalDays = rating === 'again' ? 0 : rating === 'hard' ? 1 : Math.min(60,prior.interval ? prior.interval*2 : 2);
+ data.reviews[card.id] = {due:Date.now()+(intervalDays ? intervalDays*day : 600000),interval:intervalDays,count:prior.count+1,misses:prior.misses+Number(rating !== 'good')};
+ save();
+ session.index++;
+ if (session.index === session.queue.length) finish();
+ else {refresh(); showCard();}
+};
+for (const button of document.querySelectorAll('[data-view]')) button.onclick = () => {
+ for (const tab of document.querySelectorAll('[data-view]')) {
+   const active = tab === button;
+   tab.setAttribute('aria-pressed',String(active));
+   $(tab.dataset.view).hidden = !active;
+ }
+ refresh();
+};
+$('date').onchange = event => {data.date = event.target.value; save(); refresh();};
+$('export').onclick = () => {
+ const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = 'meta-prep-backup.json';
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(() => URL.revokeObjectURL(url),30000);
+};
+$('import').onclick = () => {
+ if (session) {$('status').textContent = 'End your session before importing a backup.'; return;}
+ $('backup').click();
+};
+$('backup').onchange = async event => {
+ const file = event.target.files[0];
+ event.target.value = '';
+ if (!file) return;
+ let imported;
+ try {
+   if (file.size > 65536) throw Error('Backup is too large');
+   imported = validate(JSON.parse(await file.text()));
+ } catch {$('status').textContent = 'That file could not be read as a Meta Prep backup.'; return;}
+ if (session || !confirm('Replace this browser’s progress and interview date with this backup?')) return;
+ data = imported;
+ if (save()) $('status').textContent = 'Backup restored.';
+ refresh();
+};
+buildLibrary();
+refresh();
+</script>
+</body>
+</html>
