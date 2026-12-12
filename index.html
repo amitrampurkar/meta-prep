@@ -15,8 +15,8 @@ main{max-width:920px;margin:auto;padding:24px 16px 56px;padding:max(24px,env(saf
 header{background:#193b30;color:#fff;border-radius:24px;padding:clamp(22px,5vw,46px)}
 h1,h2,h3,p{margin:0 0 .65em}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.35rem,7vw,4.4rem);margin-bottom:.25em}h2{font-size:clamp(1.8rem,5vw,2.35rem)}h3{line-height:1.3}
 header p{color:#e3f3e9}header p:last-child{margin:0}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}.muted{color:var(--muted)}
-nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,input,select{font:inherit;min-height:44px;max-width:100%}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:650}button:disabled{opacity:.55;cursor:default}button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}a{color:var(--accent)}:focus-visible{outline:3px solid #aa5900;outline-offset:3px}
-section,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,28px);margin:14px 0;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid .panel{margin:0;background:#f8faf6}.durations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.card{background:#e9f4ed;border:0;border-left:5px solid var(--accent);min-height:175px}.card.analytical{background:#eef1fc;border-color:#485d9e}details{padding:10px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:8px 0;font-weight:700}details p{margin-top:.55em}label{display:block;margin:12px 0}select,input[type=date]{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}progress{width:100%;accent-color:var(--accent)}#clock{font-variant-numeric:tabular-nums;font-weight:750}#status{min-height:1.55em}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,input,select,textarea{font:inherit;min-height:44px;max-width:100%}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:650}button:disabled{opacity:.55;cursor:default}button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}a{color:var(--accent)}:focus-visible{outline:3px solid #aa5900;outline-offset:3px}
+section,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,28px);margin:14px 0;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid .panel{margin:0;background:#f8faf6}.durations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.card{background:#e9f4ed;border:0;border-left:5px solid var(--accent);min-height:175px}.card.analytical{background:#eef1fc;border-color:#485d9e}details{padding:10px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:8px 0;font-weight:700}details p{margin-top:.55em}label{display:block;margin:12px 0}select,input[type=date]{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}textarea{display:block;width:100%;resize:vertical;padding:8px;border:1px solid var(--line);border-radius:8px}progress{width:100%;accent-color:var(--accent)}#clock{font-variant-numeric:tabular-nums;font-weight:750}#status{min-height:1.55em}
 @media(max-width:520px){.durations,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.library-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -28,15 +28,29 @@ section,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;p
 </nav>
 <section id="study">
 <h2>Choose a session</h2>
-<p class="muted">Recall first, reveal the answer, then rate how well you remembered it.</p>
+<p class="muted">Start with a recall session. Move to a focused drill when a concept feels shaky, then practice connecting the decisions in a case.</p>
+<div class="grid">
+<div class="panel"><strong>5 min · Recall</strong><br>Recall one concept from each track before revealing the answers.</div>
+<div class="panel"><strong>15 min · Skill drill</strong><br>Choose one track. Practice segmentation or choosing a success metric.</div>
+<div class="panel"><strong>30 min · Guided case</strong><br>Work through a case step by step, then compare your reasoning.</div>
+<div class="panel"><strong>60 min · Deep practice</strong><br>Run a guided case or simulate an interview, then debrief.</div>
+</div>
 <div class="durations" aria-label="Session length">
 <button data-minutes="5">5 min</button><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button><button data-minutes="60">60 min</button>
 </div>
-<label>Pace <select id="level"><option value="all">All levels</option><option>Foundation</option><option>Applied</option><option>Advanced</option></select></label>
+<label>Practice track <select id="practice-track"><option>Product Sense</option><option>Analytical Thinking</option></select></label>
+<label>60-minute format <select id="practice-mode"><option>Guided case</option><option>Independent mock</option></select></label>
+<label>Flashcard level <select id="level"><option value="all">All levels</option><option>Foundation</option><option>Applied</option><option>Advanced</option></select></label>
 <p id="due"></p>
 <div id="session" hidden>
 <div class="actions"><span id="clock" role="timer"></span><button id="stop">End session</button></div>
 <p id="step"></p>
+<div id="practice" hidden>
+<div class="panel card"><p class="eyebrow" id="practice-label"></p><h3 id="practice-title" tabindex="-1"></h3><p id="practice-prompt"></p>
+<label for="practice-notes">Your notes for this step</label><textarea id="practice-notes" rows="4"></textarea>
+<details id="practice-feedback"><summary>Compare your reasoning</summary><p id="practice-example"></p></details></div>
+<div class="actions"><button id="practice-back">Previous step</button><button id="practice-next" class="primary">Next step</button></div>
+</div>
 <div class="panel card" id="card"><p class="eyebrow" id="track"></p><h3 id="prompt" tabindex="-1"></h3><div id="answer" hidden><p id="explanation"></p><p id="example"></p></div></div>
 <button id="reveal" class="primary">Reveal answer</button>
 <div id="ratings" class="actions" hidden><button data-rating="again">Again</button><button data-rating="hard">Hard</button><button data-rating="good" class="primary">Got it</button></div>
@@ -44,7 +58,12 @@ section,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;p
 <div id="completion" hidden><h3>Session complete</h3><p id="recap"></p></div>
 </section>
 <section id="library" hidden>
-<h2>Concept library</h2><p class="muted">Each concept has a recall question and a worked example.</p><div id="concepts" class="grid library-grid"></div>
+<h2>Concept library</h2>
+<div class="grid library-grid">
+<div class="panel"><h3>Product Sense</h3><p><strong>Why → Who → What → How</strong></p><p>Explain why the opportunity matters, choose a user segment, identify a consequential problem in their journey, then compare solutions and commit to one.</p><p><strong>Segmentation lenses</strong> Motivation, behavior, experience, lifecycle, use case, and constraints. Pick the lens that changes the product decision.</p><p><strong>Self-check</strong> Product landscape and motivation, target audience, problem prioritization, and creative solutions.</p></div>
+<div class="panel"><h3>Analytical Thinking</h3><p><strong>Rationale → Goal → Metrics → Trade-offs</strong></p><p>Explain the user value, decide what outcome to prioritize, define how to measure it, then use incoming evidence to make a decision.</p><p><strong>Metric definition</strong> Name the event, population, time window, numerator and denominator when applicable, and the decision it informs.</p><p><strong>Self-check</strong> Product rationale, prioritized measurable goals, impact measurement, and trade-offs.</p></div>
+</div>
+<p style="margin-top:1em">Lead the conversation. Ask clarifying questions, state your assumptions, and talk through why you picked one option. Sketch a journey or metric tree when it helps make the decision visible.</p><p class="muted">Each concept has a recall question and a worked example.</p><div id="concepts" class="grid library-grid"></div>
 <h3 style="margin-top:1.2em">Public prep resources</h3>
 <ul>
 <li><a href="https://d3no4ktch0fdq4.cloudfront.net/public/course/files/Meta_PM_interview_guide.pdf">Meta PM interview prep guide</a></li>
@@ -57,8 +76,10 @@ section,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;p
 <h2>Progress and schedule</h2>
 <div id="stats" class="grid"></div>
 <p id="revision" style="margin-top:1em"></p>
-<h3>Weekly study schedule</h3>
-<ul><li>Monday and Thursday · 15 min of recall and short practice.</li><li>Tuesday and Friday · 30 min of applied prompts.</li><li>Wednesday · 5 min of due cards.</li><li>Saturday · 60 min with a mock for each track.</li><li>Sunday · 5 min of weak-area review.</li></ul>
+<h3>Daily study schedule · Pacific Time</h3>
+<ul><li>9 AM, 1 PM, and 5 PM · 5-minute recall.</li><li>11 AM and 3 PM · 15-minute skill drills. Do one track at each time.</li><li>7 PM · 30-minute guided case. Alternate tracks.</li><li>8 PM on alternate days · 60-minute deep practice.</li></ul>
+<h3>Roadmap to January 6</h3>
+<ul><li>Dec 12–16 · Build framework recall and practice prompting yourself aloud.</li><li>Dec 17–21 · Strengthen metrics, ecosystem health, and trade-offs while continuing Product Sense recall.</li><li>Dec 22–26 · Connect the steps in guided cases on both tracks.</li><li>Dec 27–Jan 2 · Work independently and use timed mocks to find weak areas.</li><li>Jan 3–5 · Revisit weak spots and rehearse a concise opening and closing for both tracks.</li></ul>
 <label>Interview date <input id="date" type="date"></label>
 <h3>Backup</h3><p class="muted">Progress stays in this browser or Home Screen app. Export a backup to move it between devices.</p>
 <div class="actions"><button id="export">Export backup</button><button id="import">Import backup</button></div>
@@ -104,6 +125,30 @@ const plans = {
  30: [[6,'Review the weakest due concepts.'],[18,'Work two cases aloud, nine minutes per track.'],[6,'Debrief and rate your recall.']],
  60: [[10,'Warm up and outline both approaches.'],[20,'Run a Product Sense mock.'],[20,'Run an Analytical Thinking mock.'],[10,'Debrief both cases and rate your recall.']]
 };
+const practiceCases = [
+ {
+   title:'Help travelers discover trustworthy local experiences',
+   drill:['Choose a segmentation lens','Compare two ways to segment travelers. Choose a segment and explain which needs make it a better starting point.','Motivation surfaces work, leisure, and visiting family. Constraints such as time or accessibility could matter more if they predict who struggles to find suitable activities. Explain what you would check before committing.'],
+   steps:[
+     ['Why · Frame the opportunity','Ask two clarifying questions. Set the scope and explain what value the product would deliver.','Consider travelers, local hosts, and activity providers. Aim to help leisure travelers confidently choose a local activity during a trip.'],
+     ['Who · Choose an audience','Name at least three segments. Choose one based on need, frequency, and fit with the mission.','Business travelers, leisure travelers, and visitors staying with family have different planning needs. Start with leisure travelers if finding trustworthy activities is central to their trip.'],
+     ['What · Prioritize a problem','Sketch the experience before, during, and after a trip. Choose one pain point and explain why it wins.','During-trip discovery is time-sensitive. Check whether distrust keeps travelers from making a choice even when plenty of options exist.'],
+     ['How · Compare and commit','Offer three distinct solutions. Choose an MVP, success measure, and guardrail.','Compare recommendations from friends, dependable local guides, and a trip assistant. Pilot curated guides and measure completed bookings and complaints.']
+   ],
+   challenge:['Interviewer follow-up','The pilot works in one city, but most travelers elsewhere see few recommendations. What would you do?','Focus on where supply is reliable first. Set a minimum coverage threshold and track which searches fail to produce a useful result before expanding.']
+ },
+ {
+   title:'Improve a marketplace for local experiences',
+   drill:['Define a success metric','Pick one measure of value. Specify the event, eligible users, time window, and a guardrail.','One option is the share of weekly active travelers who complete a booking for an experience in their destination. Track cancellations and confirm completion using booking records.'],
+   steps:[
+     ['Rationale · Establish value','Identify both sides of the marketplace and state which decision the analysis will inform.','Travelers want reliable options and hosts want qualified demand. Decide whether to prioritize discovery, inventory, or booking reliability.'],
+     ['Goal · Pick a measurable outcome','Set a primary goal. Explain why you prioritize it and how the other side benefits.','Increase completed experiences per weekly active traveler while keeping host cancellations stable. This favors real participation over browse activity.'],
+     ['Metrics · Define and diagnose','Sketch a metric tree. Completed bookings fell 10%. Check instrumentation and localize the change before naming a cause.','Reconcile app events with booking records. Break completion into eligible users, booking conversion, and fulfillment. Segment by city, channel, and device to find where the change starts.'],
+     ['Trade-offs · Make a decision','A ranking change raises bookings but worsens cancellations. Decide how to respond and name the evidence that would change your mind.','Check uncertainty and the agreed guardrail. If cancellations cross that limit, pause rollout and test ranking options that account for provider reliability.']
+   ],
+   challenge:['Interviewer follow-up','Overall conversion improved, but conversion fell in every mature city. How could that happen?','Check whether newer or higher-converting cities received more traffic. Compare rates within city and reweight to a fixed traffic mix before recommending a rollout.']
+ }
+];
 const $ = id => document.getElementById(id);
 const key = 'meta-prep-v1';
 const day = 86400000;
@@ -187,6 +232,27 @@ function buildLibrary() {
 }
 let session;
 let interval;
+function showExercise() {
+ const [title,prompt,example] = session.exercise[session.index];
+ $('practice-title').textContent = title;
+ $('practice-prompt').textContent = prompt;
+ $('practice-example').textContent = example;
+ $('practice-label').textContent = tracks[session.track] + ' · ' + (session.index+1) + '/' + session.exercise.length;
+ $('practice-notes').value = session.notes[session.index] || '';
+ $('practice-back').disabled = session.index === 0;
+ $('practice-next').textContent = session.index === session.exercise.length-1 ? 'Finish practice' : 'Next step';
+ $('practice-feedback').hidden = session.mock && session.index < session.exercise.length-1;
+ $('practice-feedback').open = false;
+ $('practice-title').focus();
+}
+$('practice-notes').oninput = () => {session.notes[session.index] = $('practice-notes').value;};
+$('practice-back').onclick = () => {session.index--; showExercise();};
+$('practice-next').onclick = () => {
+ session.index++;
+ if (session.index === session.exercise.length) finish();
+ else showExercise();
+};
+
 function updateClock() {
  if (!session) return;
  const remaining = Math.max(0,Math.ceil((session.end-Date.now())/1000));
@@ -195,7 +261,7 @@ function updateClock() {
  const elapsed = session.minutes - remaining/60;
  let boundary = 0;
  const phase = plans[session.minutes].find(([length]) => {boundary += length; return elapsed < boundary;});
- $('step').textContent = phase ? phase[1] : '';
+ $('step').textContent = session.exercise ? session.title : (phase ? phase[1] : '');
 }
 function pickCards(minutes) {
  const level = $('level').value;
@@ -220,26 +286,42 @@ function showCard() {
 }
 function finish(expired = false) {
  const count = session.index;
+ const exercise = session.exercise;
  if (count || expired) {data.sessions++; save();}
  clearInterval(interval);
  session = null;
  $('session').hidden = true;
  $('completion').hidden = false;
- $('recap').textContent = count + (count === 1 ? ' card rated.' : ' cards rated.') + (expired ? ' Your timer ended.' : '');
+ $('recap').textContent = count + (exercise ? ' practice steps completed.' : (count === 1 ? ' card rated.' : ' cards rated.')) + (expired ? ' Your timer ended.' : '');
  for (const button of document.querySelectorAll('[data-minutes]')) button.disabled = false;
  $('level').disabled = false;
  refresh();
 }
 for (const button of document.querySelectorAll('[data-minutes]')) button.onclick = () => {
  const minutes = Number(button.dataset.minutes);
- session = {minutes, end:Date.now()+minutes*60000, queue:pickCards(minutes), index:0};
+ const track = $('practice-track').selectedIndex;
+ const practice = practiceCases[track];
+ const mock = minutes === 60 && $('practice-mode').selectedIndex === 1;
+ let exercise;
+ if (minutes === 15) exercise = [practice.drill, ['Try it again from memory','Pick a different product and apply the same reasoning aloud.','Explain the assumption that would make you choose a different segment or metric.']];
+ if (minutes === 30) exercise = practice.steps;
+ if (minutes === 60) {
+   const debrief = ['Debrief','Score each of the four rubric dimensions. Identify one decision you would explain differently and redo it aloud.','Use 1 for missing, 2 for stated without reasoning, and 3 for a clear choice with evidence or a trade-off. Check the library for the four dimensions.'];
+   exercise = mock ? [['Mock prompt',practice.title + '. Spend up to 45 minutes answering aloud and sketching your reasoning. Use the follow-up to pressure-test your answer.', ''],practice.challenge,debrief] : [...practice.steps,practice.challenge,debrief];
+ }
+ session = {minutes, end:Date.now()+minutes*60000, queue:pickCards(minutes), index:0, exercise, notes:[], mock, track, title:practice.title};
+ $('practice').hidden = !exercise;
+ $('card').hidden = Boolean(exercise);
+ $('reveal').hidden = Boolean(exercise);
+ $('ratings').hidden = true;
  $('session').hidden = false;
  $('completion').hidden = true;
  for (const choice of document.querySelectorAll('[data-minutes]')) choice.disabled = true;
  $('level').disabled = true;
  updateClock();
  interval = setInterval(updateClock,250);
- showCard();
+ if (exercise) showExercise();
+ else showCard();
 };
 $('stop').onclick = () => finish();
 $('reveal').onclick = () => {
