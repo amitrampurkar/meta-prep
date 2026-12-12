@@ -379,7 +379,7 @@ function adopt(r){if(r&&r.u>S.u){S=Object.assign(blank(),r);try{localStorage.set
  if(!sess)render()})();
 
 // ---------- plan ----------
-function examDay(){return S.exam?S.exam.slice(0,10):null}
+function examDay(){const e=S.exam||DEFAULT_EXAM;return e?e.slice(0,10):null}
 function phaseIndex(day=dkey()){const ex=examDay();if(!ex)return Math.min(4,Math.floor(dayDiff(S.start,day)/4));
  const left=dayDiff(day,ex);if(left<=0)return 7;if(left===1)return 6;if(left<=5)return 5;
  const total=Math.max(1,dayDiff(S.start,ex)-5),done=dayDiff(S.start,day);return Math.max(0,Math.min(4,Math.floor(done/total*5)))}
@@ -442,7 +442,7 @@ function vToday(){const ex=examDay();const left=ex?dayDiff(dkey(),ex):null;const
  const nxt=L.find(s=>!s.opt&&!doneToday(s.id))||L.find(s=>!doneToday(s.id));const dueN=CARDS.filter(isDue).length;
  const ready=SKILLS.filter(s=>stage(s.id)>=4).length;const streak=(()=>{let n=0,d=new Date();while(S.log.some(l=>l.day===dkey(d))){n++;d.setDate(d.getDate()-1)}return n})();
  const rg=phaseRanges();
- return `<div class="hero">${ex?`<div class="big">${Math.max(0,left)}</div><p style="font-weight:700;font-size:18px">${left===1?'day':'days'} to your screen · ${fmt(parseDay(ex))}</p>`:`<h1>Set your interview date</h1><p>The plan paces itself to the day you choose.</p><p style="margin-top:10px"><button onclick="go('progress')">Set date</button></p>`}
+ return `<div class="hero">${ex?`<div class="big">${Math.max(0,left)}</div><p style="font-weight:700;font-size:18px">${left===1?'day':'days'} to your screen · ${fmt(parseDay(ex))}${PRIV?' · Analytical 11 AM, Product Sense 1 PM PT':''}</p>`:`<h1>Set your interview date</h1><p>The plan paces itself to the day you choose.</p><p style="margin-top:10px"><button onclick="go('progress')">Set date</button></p>`}
  <div class="chain" aria-label="Product Sense cue"><span>WHY</span><i>→</i><span>WHO</span><i>→</i><span>WHAT</span><i>→</i><span>HOW</span></div>
  <div class="chain" aria-label="Analytical cue"><span>WHY</span><i>→</i><span>VALUE</span><i>→</i><span>GOAL</span><i>→</i><span>BALANCE</span></div></div>
  <button class="next" style="background:var(--acc);color:#fff" onclick="microRep()"><span class="small" style="opacity:.85">Got 5 minutes?</span><b>5-min rep</b><span class="small">Due cards or one weakest-skill step, alternating Product Sense and Analytical</span></button>
@@ -620,7 +620,7 @@ function vProgress(){const days=[...Array(14)].map((_,i)=>{const d=new Date();d.
  ${['PS','AT'].map(t=>`<h2><span class="tag ${t}">${t}</span> ${tn(t)}</h2>${SKILLS.filter(s=>s.t===t).map(s=>{const st=stage(s.id);return `<div class="skill"><div><b>${esc(s.n)}</b><div class="small mute">${STAGES[st]}</div></div><div class="dots" aria-label="${STAGES[st]}">${[1,2,3,4].map(i=>`<i class="${i<=st?(st===4?'r':'on'):''}"></i>`).join('')}</div></div>`}).join('')}`).join('')}
  ${cases.length?`<h2>Recent cases</h2>${cases.map(l=>`<div class="skill"><span>${esc(tn(l.t))} · ${esc(l.day)}</span><b>${l.avg??'–'}/5${l.cop?` <span class="mute small">Copilot ${l.cop}</span>`:''}</b></div>`).join('')}`:''}
  <h2 style="margin-top:24px">Settings</h2>
- <div class="box"><label for="ex"><b>Interview date and time</b></label><p class="small mute" style="margin:2px 0 8px">The plan paces itself backward from this date.</p><input type="datetime-local" id="ex" value="${esc(S.exam?S.exam.slice(0,16):'')}"><p></p>
+ <div class="box"><label for="ex"><b>Interview date and time</b></label><p class="small mute" style="margin:2px 0 8px">The plan paces itself backward from this date.</p><input type="datetime-local" id="ex" value="${esc((S.exam||DEFAULT_EXAM).slice(0,16))}"><p></p>
  <label for="st"><b>Plan start date</b></label><input type="date" id="st" value="${esc(S.start)}"><p></p><button class="p" onclick="saveSet()">Save</button></div>
  <div class="box"><b>Sync and backup</b><p class="small mute">${esc(syncNote)}. Progress is saved on this device${docRef?' and synced to your account':''}.</p>
  <div class="row"><button class="q" onclick="copyBk()">Copy backup</button></div><p></p><label for="rs" class="small">Restore: paste a backup and press Restore</label><textarea id="rs" style="min-height:80px"></textarea><p></p><button class="q" onclick="restore()">Restore</button></div>`}
