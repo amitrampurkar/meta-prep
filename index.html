@@ -339,18 +339,20 @@ const SLOTS = [
  {id:'s20',time:'8 PM',min:60,kind:'case',t:'ALT',label:'Deep practice (alternate days)'}
 ];
 const RESOURCES = [
+ ['Meta PM interview guide','https://d3no4ktch0fdq4.cloudfront.net/public/course/files/Meta_PM_interview_guide.pdf','The official standard. Re-read only the Product Sense and Analytical Thinking sections, one per day, after a drill on the same topic.','private'],
  ['Ben Erez: guide to Product Sense','https://www.lennysnewsletter.com/p/the-definitive-guide-to-mastering','Read one section per 15-minute slot, matched to the current skill (segments, problems, solutions).'],
  ['Ben Erez resources (Maven)','https://maven.com/ben-erez','Finish the Product Sense lecture in 10-minute chunks.'],
  ['Ben Erez AI Practice Copilot','https://maven.com/ben-erez','Weeks 1-2: watch one worked section at a time. Week 3+: answer first, then compare. Use it for the 60-minute slot.'],
  ['Product Alliance','https://www.productalliance.com/','Pick one expert example that matches today\'s skill. Never a whole module in one sitting.'],
  ['Excalidraw','https://excalidraw.com/','Practice the case layout: four boxes for Product Sense, a driver tree for Analytical. Use in every 60-minute case.']
 ];
+const MILESTONES=[{"date": "2026-12-13", "what": "Sunday review vs Meta bar, adjust plan"}, {"date": "2026-12-20", "what": "Sunday review vs Meta bar, adjust plan"}, {"date": "2026-12-22", "what": "Live human mock #1 (PS + AT, can be guided)"}, {"date": "2026-12-27", "what": "Sunday review vs Meta bar, adjust plan"}, {"date": "2026-12-29", "what": "Live human mock #2 (timed, both tracks)"}, {"date": "2027-01-03", "what": "Live human mock #3 at real times (AT 11 AM, PS 1 PM PT) + Sunday review"}];
 
 </script>
 <script>
 {
 const KEY='meta-prep-v2';
-const DEFAULT_EXAM='';const PRIV=/*PRIV*/false;
+const DEFAULT_EXAM='2027-01-06T11:00';const PRIV=true;
 const DAY=86400000;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
