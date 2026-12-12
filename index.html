@@ -358,7 +358,7 @@ const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dayDiff=(a,b)=>Math.round((parseDay(b)-parseDay(a))/DAY);
 const skill=id=>SKILLS.find(s=>s.id===id);
-const blank=()=>({v:2,u:0,start:dkey(),exam:DEFAULT_EXAM,c:{},d:{},log:[],ans:{},we:{},cases:{PS:0,AT:0}});
+const blank=()=>({v:2,u:0,start:dkey(),exam:DEFAULT_EXAM,c:{},d:{},log:[],ans:{},we:{},cases:{PS:0,AT:0},reps:[],caseLog:[]});
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
 let db=null,docRef=null,ready=false,writing=false,dirty=false,syncNote='This device only';
@@ -369,8 +369,8 @@ function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}c
 async function push(){if(!docRef||!ready||writing||!dirty)return;writing=true;dirty=false;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&e.code==='quota_exceeded'){S.log=S.log.slice(-150);S.ans={}}}writing=false;if(dirty)setTimeout(push,800)}
 function adopt(r){if(r&&r.u>S.u){S=Object.assign(blank(),r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!sess)render()}}
 (async()=>{if(!window.claude||!claude.use)return;
- try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
-  if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/state');
+ try{const d=await claude.use('db');
+  if(d){{db=d;docRef=db.doc('progress/state');
    const t=setTimeout(()=>{syncNote='Sync not reachable yet'},10000);
    docRef.onSnapshot(snap=>{if(snap.metadata.fromCache)return;clearTimeout(t);ready=true;syncNote='Synced across your devices';
      if(snap.exists)adopt(snap.data());if(!snap.exists||S.u>(snap.data()?.u||0)){dirty=true;push()}},()=>{clearTimeout(t);syncNote='This device only'})}}
@@ -393,7 +393,7 @@ function slots(){const ph=phaseIndex(),[mt,et]=tracksToday(),ek=eveningKind(ph,e
  const L=[{id:'am',time:'Morning',min:8,kind:'warm',label:'Warm start',sub:'Blank-page skeletons, then mixed flashcards'}];
  if(ph<=4)L.push({id:'mid',time:'Midday',min:15,kind:'mixdrill',t:mt,label:'Mixed skill reps',sub:'One Product Sense step + one Analytical step, weakest skill in each'});
  if(ph===5){L.push({id:'mAT',time:'11 AM',min:60,kind:'mock',t:'AT',label:'Timed mock · Analytical',sub:'Same slot as the real screen. 45 min + 15 min review'});L.push({id:'mPS',time:'1 PM',min:60,kind:'mock',t:'PS',label:'Timed mock · Product Sense',sub:'Same slot as the real screen. 45 min + 15 min review'})}
- else if(ek!=='none')L.push({id:'eve',time:'Evening',min:ek==='worked'?30:45,kind:ek,t:et,label:{worked:'Worked example',guidedcase:'Guided case',case:'Independent case'}[ek]+' · '+tn(et),sub:{worked:'Try each phase yourself, then see a model answer',guidedcase:'Full case with hints and a phase timer',case:'Full case, no hints, then score yourself'}[ek]});
+ else if(ek!=='none')L.push({id:'eve',time:'Evening',min:ek==='worked'?30:45,kind:ek,t:et,opt:1,label:{worked:'Worked example',guidedcase:'Guided case',case:'Independent case'}[ek]+' · '+tn(et)+' (optional)',sub:{worked:'Try each phase yourself, then see a model answer',guidedcase:'Full case with hints and a phase timer',case:'Full case, no hints, then score yourself'}[ek]});
  if(ph>=6)L.push({id:'mid',time:'Midday',min:10,kind:'warm',label:'Light warm-up',sub:'Skeletons and a few cards. Rest after.'});
  L.push({id:'night',time:'Bedtime',min:3,kind:'night',label:'Sleep review',sub:'Re-flip what you missed today'});return L}
 const tn=t=>t==='PS'?'Product Sense':t==='AT'?'Analytical':'Mixed';
@@ -439,12 +439,13 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 
 // ---------- Today ----------
 function vToday(){const ex=examDay();const left=ex?dayDiff(dkey(),ex):null;const ph=phaseIndex();const P=PHASES[ph];const L=slots();
- const nxt=L.find(s=>!doneToday(s.id));const dueN=CARDS.filter(isDue).length;
+ const nxt=L.find(s=>!s.opt&&!doneToday(s.id))||L.find(s=>!doneToday(s.id));const dueN=CARDS.filter(isDue).length;
  const ready=SKILLS.filter(s=>stage(s.id)>=4).length;const streak=(()=>{let n=0,d=new Date();while(S.log.some(l=>l.day===dkey(d))){n++;d.setDate(d.getDate()-1)}return n})();
  const rg=phaseRanges();
  return `<div class="hero">${ex?`<div class="big">${Math.max(0,left)}</div><p style="font-weight:700;font-size:18px">${left===1?'day':'days'} to your screen · ${fmt(parseDay(ex))}</p>`:`<h1>Set your interview date</h1><p>The plan paces itself to the day you choose.</p><p style="margin-top:10px"><button onclick="go('progress')">Set date</button></p>`}
  <div class="chain" aria-label="Product Sense cue"><span>WHY</span><i>→</i><span>WHO</span><i>→</i><span>WHAT</span><i>→</i><span>HOW</span></div>
  <div class="chain" aria-label="Analytical cue"><span>WHY</span><i>→</i><span>VALUE</span><i>→</i><span>GOAL</span><i>→</i><span>BALANCE</span></div></div>
+ <button class="next" style="background:var(--acc);color:#fff" onclick="microRep()"><span class="small" style="opacity:.85">Got 5 minutes?</span><b>5-min rep</b><span class="small">Due cards or one weakest-skill step, alternating Product Sense and Analytical</span></button>
  ${nxt?`<button class="next" onclick="startSlot('${nxt.id}')"><span class="small" style="opacity:.75">Up next · ${nxt.min} min</span><b>${esc(nxt.label)}</b><span class="small">${esc(nxt.sub)}</span></button>`:`<button class="next" onclick="startRecall('MIX',8,2,'bonus')"><span class="small" style="opacity:.75">All done today</span><b>Bonus round</b><span class="small">${dueN?dueN+' cards are due':'Practice ahead with 8 cards'}</span></button>`}
  <div class="stats"><div><b>${dueN}</b><span class="small">cards due</span></div><div><b>${streak}</b><span class="small">day streak</span></div><div><b>${ready}/${SKILLS.length}</b><span class="small">skills ready</span></div></div>
  ${msBox()}
@@ -460,6 +461,11 @@ function vToday(){const ex=examDay();const left=ex?dayDiff(dkey(),ex):null;const
 function msBox(){const M=(typeof MILESTONES!=='undefined'?MILESTONES:[]);const today=dkey();const now=M.filter(m=>m.date===today),up=M.filter(m=>m.date>today).slice(0,2);if(!now.length&&!up.length)return '';
  return `${now.map((m,i)=>`<div class="box" style="border-color:var(--acc)"><b>Milestone today</b><p style="margin:4px 0 8px">${esc(m.what)}</p>${doneToday('ms'+i)?'<span class="tag">Done ✓</span>':`<button class="q" onclick="msDone(${i})">Mark done</button>`}</div>`).join('')}${up.length?`<p class="small mute">Coming up: ${up.map(m=>esc(fmt(parseDay(m.date))+' · '+m.what)).join(' · ')}</p>`:''}`}
 window.msDone=i=>{logSess('ms'+i,'milestone','MIX');render()};
+window.microRep=()=>{const n=S.log.filter(l=>l.day===dkey()&&l.kind==='micro').length+S.log.filter(l=>l.day===dkey()&&String(l.slot).startsWith('micro')).length;const t=n%2?'AT':'PS';
+ const due=CARDS.filter(c=>isDue(c)&&skill(c.s).t===t).length;if(due>=3)return startRecall(t,5,1,'micro');return startDrill(t,null,'micro')};
+const CID={'ps-clarify':'PS1','ps-mission':'PS1','ps-ecosystem':'PS2','ps-segment':'PS3','ps-segprio':'PS4','ps-journey':'PS5','ps-probprio':'PS6','ps-solutions':'PS7','ps-solprio':'PS8','ps-mvp':'PS8','ps-senior':'PS11','at-clarify':'AT1','at-rationale':'AT1','at-ecosystem':'AT2','at-nsm':'AT4','at-define':'AT6','at-decomp':'AT7','at-goals':'AT8','at-leadlag':'AT8','at-guardrails':'AT9','at-tradeoffs':'AT10','at-diagnosis':'AT11','at-experiment':'AT11'};
+function addRep(r){(S.reps=S.reps||[]).push(Object.assign({ts:new Date().toISOString()},r));if(S.reps.length>800)S.reps=S.reps.slice(-800)}
+function logCase(s,done){(S.caseLog=S.caseLog||[]).push({date:dkey(),ts:new Date().toISOString(),t:s.t,prompt:s.prompt,mode:s.mode,phaseReached:(s.review?CASE_PHASES[s.t].length:s.i+1)+'/'+CASE_PHASES[s.t].length,mins:s.mins??Math.round((Date.now()-s.start)/60000),complete:done,self:done?Object.fromEntries(SIGNALS[s.t].map(([n],i)=>[n,s.scores[i]])):null,selfAvg:done?+(Object.values(s.scores).reduce((x,y)=>x+y,0)/SIGNALS[s.t].length).toFixed(1):null,copilot:s.cop??null,missed:(s.missed||'').slice(0,1500)});if(S.caseLog.length>120)S.caseLog=S.caseLog.slice(-120)}
 // ---------- Practice hub ----------
 let pt='MIX';window.pRecall=()=>startRecall(pt,8,3,'free');window.pDrill=()=>startDrill(pt==='MIX'?tracksToday()[0]:pt,null,'free');window.pWorked=()=>startWorked(pt==='MIX'?tracksToday()[1]:pt,'free');window.pCase=()=>startCase(pt==='MIX'?tracksToday()[1]:pt,phaseIndex()>=5?'mock':phaseIndex()===4?'case':'guidedcase','free');
 function vPractice(){return `<h1>Practice</h1><p class="mute">Pick a track and length. The app chooses the content.</p>
@@ -483,11 +489,11 @@ window.startSlot=id=>{const s=slots().find(x=>x.id===id);if(!s)return;
  return startCase(s.t,s.kind,id)};
 function begin(o){sess=o;stopTick();render();scrollTo(0,0)}
 window.startRecall=(track,n,newMax,slot,skel)=>{const q=pickCards(track,n,newMax);const items=(skel?['skPS','skAT']:[]).concat(q.map(c=>c.id));
- if(!items.length){toast('Nothing to review yet');return}begin({type:'recall',slot,track,items,i:0,shown:false,res:[]})};
+ if(!items.length){toast('Nothing to review yet');return}begin({type:'recall',slot,track,items,i:0,shown:false,res:[],cs:Date.now()})};
 function startNight(slot){const today=dkey();let ids=CARDS.filter(c=>S.c[c.id]&&S.c[c.id].last===today&&S.c[c.id].lg<=1).map(c=>c.id);
  if(!ids.length)ids=pickCards('MIX',3,0).map(c=>c.id);if(!ids.length){logSess(slot,'night','MIX');toast('Nothing missed today. Sleep well.');render();return}
- begin({type:'recall',slot,track:'MIX',items:ids,i:0,shown:false,res:[],night:true})}
-window.startDrill=(t,sid,slot,chain)=>{const s=sid?skill(sid):pickDrillSkill(t);const D=DRILLS[s.id];const k=(S.d[s.id]||[]).length%D.items.length;begin({type:'drill',slot,t:s.t,sid:s.id,k,shown:false,sc:0,chain,end:Date.now()+(slot==='mid'?7:12)*60000})};
+ begin({type:'recall',slot,track:'MIX',items:ids,i:0,shown:false,res:[],night:true,cs:Date.now()})}
+window.startDrill=(t,sid,slot,chain)=>{const s=sid?skill(sid):pickDrillSkill(t);const D=DRILLS[s.id];const k=(S.d[s.id]||[]).length%D.items.length;begin({type:'drill',slot,t:s.t,sid:s.id,k,shown:false,sc:0,chain,st:Date.now(),end:Date.now()+(slot==='mid'?7:slot==='micro'?5:12)*60000})};
 const weDone=w=>(S.we[w.id]||0)>=w.phases.length;
 window.startWorked=(t,slot)=>{const list=WORKED.filter(w=>w.t===t);const w=list.find(x=>!weDone(x))||list[(S.log.filter(l=>l.kind==='worked'&&l.t===t).length)%list.length];begin({type:'worked',slot,t,wid:w.id,i:0,shown:false})};
 window.startCase=(t,mode,slot)=>{const list=CASES[t];const idx=(S.cases[t]||0)%list.length;begin({type:'case',slot,t,mode,prompt:list[idx],idx,i:0,phaseEnd:null,start:null,txt:[],scores:{},review:false})};
@@ -527,6 +533,7 @@ function renderSess(){const s=sess;
   <p style="margin:18px 0 6px"><b>Copilot score</b> <span class="small mute">optional · run the case through Ben’s Copilot and log its overall score</span></p><div class="score">${[1,2,3,4,5].map(v=>`<button aria-pressed="${s.cop===v}" onclick="copSc(${v})">${v}</button>`).join('')}</div><p></p>
   ${coachBox(s.t,s.prompt,'case')}
   <div class="box soft small"><b>Debrief questions</b><br>Where did I lose specificity? Which decision did I not justify? Did I finish every phase? What will I change next time?</div>
+  <label for="mis"><b>What I missed</b></label><textarea id="mis" style="min-height:90px" oninput="sess.missed=this.value" placeholder="One or two lines for your coach">${esc(s.missed||'')}</textarea><p></p>
   <button class="p" style="width:100%" ${Object.keys(s.scores).length===sig.length?'':'disabled'} onclick="finish()">Save and finish</button>`}
   if(s.i<0||s.start===null)return `<div class="row sp"><button class="q" onclick="quit()">✕ Exit</button><span class="tag ${s.t}">${tn(s.t)}</span></div>
   <h1 style="margin-top:14px">${esc(s.prompt)}</h1>
@@ -550,19 +557,19 @@ function startTick(){stopTick();const f=()=>{const el=$('#tm');if(!el||!sess){st
  const tt=$('#tt');if(tt&&sess.start){const e=Math.round((Date.now()-sess.start)/60000);tt.textContent=e+' of 45 min used'}};f();tick=setInterval(f,1000)}
 function stopTick(){if(tick)clearInterval(tick);tick=null}
 window.reveal=()=>{sess.shown=true;render()};
-window.rate=g=>{const s=sess,id=s.items[s.i];s.res.push({id,g});if(!SKEL[id])rateCard(id,g);else if(g<=1){S.c[id]={l:0,x:(S.c[id]?.x||0)+1,last:dkey(),lg:g,due:Date.now()};save()}
+window.rate=g=>{const s=sess,id=s.items[s.i];s.res.push({id,g});{const c=cardOf(id),sk=skill(c.s);addRep({kind:'card',slot:s.slot,t:sk.t,skill:SKEL[id]?(sk.t==='PS'?'PS10':'AT12'):CID[c.s],appSkill:c.s,card:id,result:g>=2?'recalled':'missed',grade:['missed','partly','got it','easy'][g],dur:Math.round((Date.now()-(s.cs||Date.now()))/1000)});s.cs=Date.now()}if(!SKEL[id])rateCard(id,g);else if(g<=1){S.c[id]={l:0,x:(S.c[id]?.x||0)+1,last:dkey(),lg:g,due:Date.now()};save()}
  if(g===0&&!s.night&&!SKEL[id]&&s.items.filter(x=>x===id).length<2)s.items.push(id);s.i++;s.shown=false;render()};
 window.setSc=n=>{sess.sc=n;render()};
 window.nextStep=()=>{const s=sess;S.we[s.wid]=Math.max(S.we[s.wid]||0,s.i+1);save();s.i++;s.shown=false;render();scrollTo(0,0)};
 window.caseGo=()=>{const s=sess;s.start=Date.now();s.i=0;s.phaseEnd=Date.now()+CASE_PHASES[s.t][0][1]*60000;render()};
 window.caseNext=()=>{const s=sess,ph=CASE_PHASES[s.t];if(s.i<ph.length-1){s.i++;s.phaseEnd=Date.now()+ph[s.i][1]*60000;render();scrollTo(0,0)}else{s.review=true;s.mins=Math.round((Date.now()-s.start)/60000);stopTick();render();scrollTo(0,0)}};
 window.caseSc=(i,v)=>{sess.scores[i]=v;render()};window.copSc=v=>{sess.cop=sess.cop===v?undefined:v;render()};
-window.quit=()=>{sess=null;stopTick();render()};
+window.quit=()=>{if(sess&&sess.type==='case'&&sess.start&&!sess.review){logCase(sess,false);save()}sess=null;stopTick();render()};
 window.finish=()=>{const s=sess;if(!s)return;
  if(s.type==='recall')logSess(s.slot,s.night?'night':'recall',s.track,{n:s.res.length,ok:s.res.filter(r=>r.g>=2).length});
- if(s.type==='drill'){(S.d[s.sid]=S.d[s.sid]||[]).push({day:dkey(),sc:s.sc,k:s.k});logSess(s.chain?s.slot+'-1':s.slot,'drill',s.t,{sid:s.sid,sc:s.sc});if(s.chain){toast('Saved. Now the '+tn(s.chain)+' step.');startDrill(s.chain,null,s.slot);return}}
+ if(s.type==='drill'){(S.d[s.sid]=S.d[s.sid]||[]).push({day:dkey(),sc:s.sc,k:s.k});addRep({kind:'drill',slot:s.slot,t:s.t,skill:CID[s.sid],appSkill:s.sid,prompt:DRILLS[s.sid].items[s.k][0],selfScore:s.sc,dur:Math.round((Date.now()-s.st)/1000)});logSess(s.chain?s.slot+'-1':s.slot,'drill',s.t,{sid:s.sid,sc:s.sc});if(s.chain){toast('Saved. Now the '+tn(s.chain)+' step.');startDrill(s.chain,null,s.slot);return}}
  if(s.type==='worked')logSess(s.slot,'worked',s.t,{wid:s.wid});
- if(s.type==='case'){SIGNALS[s.t].forEach(([n,ids],i)=>ids.forEach(id=>(S.d[id]=S.d[id]||[]).push({day:dkey(),sc:s.scores[i],c:1})));S.cases[s.t]=(S.cases[s.t]||0)+1;logSess(s.slot,s.mode,s.t,{cop:s.cop,mins:s.mins,avg:+(Object.values(s.scores).reduce((a,b)=>a+b,0)/SIGNALS[s.t].length).toFixed(1)})}
+ if(s.type==='case'){logCase(s,true);SIGNALS[s.t].forEach(([n,ids],i)=>ids.forEach(id=>(S.d[id]=S.d[id]||[]).push({day:dkey(),sc:s.scores[i],c:1})));S.cases[s.t]=(S.cases[s.t]||0)+1;logSess(s.slot,s.mode,s.t,{cop:s.cop,mins:s.mins,avg:+(Object.values(s.scores).reduce((a,b)=>a+b,0)/SIGNALS[s.t].length).toFixed(1)})}
  sess=null;stopTick();toast('Saved');location.hash='today';render();scrollTo(0,0)};
 function coachText(){const s=sess;if(s.type==='drill'){const [pr,model]=DRILLS[s.sid].items[s.k];return {prompt:pr,answer:$('#txt')?.value||'',kind:'skill drill on '+skill(s.sid).n,model}}
  return {prompt:s.prompt,answer:CASE_PHASES[s.t].map(([n],i)=>n+': '+(s.txt[i]||'(spoken, not written)')).join('\n'),kind:'full '+tn(s.t)+' case',model:''}}
@@ -627,7 +634,7 @@ function vLinks(){const ph=Math.min(5,phaseIndex());return `<h1>Resources</h1><p
  <div class="box soft"><b>This phase: ${esc(PHASES[ph].name)}</b><p class="small" style="margin:6px 0 0">${['Watch one Copilot worked example on motivation and one on product rationale. Do not attempt full cases yet.','Copilot: segmentation and North Star sections only. Answer each yourself before revealing.','Copilot: solution generation and metric trees. Compare your version with the model.','Run one guided Copilot case per track. Use its scoring and log the score here.','Do one independent Copilot case per track. Read your scores against the official signals.','One timed mock per track per day with a human or Copilot. Debrief within 10 minutes.'][ph]}</p></div>
  <div class="box"><b>Add to your iPhone home screen</b><p class="small" style="margin:6px 0 0">In Safari, tap Share, then Add to Home Screen. It opens like an app.</p></div>`}
 
-render();
+if(location.hash==='#rep'){history.replaceState(null,'','#today');microRep()}else render();
 }
 </script>
 </body>
